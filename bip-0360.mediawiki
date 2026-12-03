@@ -9,7 +9,7 @@
   Type: Specification
   Assigned: 2024-12-18
   License: BSD-3-Clause
-  Version: 0.12.1
+  Version: 0.12.2
   Requires: 340, 341, 342
 </pre>
 
@@ -160,7 +160,7 @@ Design of the P2MR output type is guided by the following intentions:
 
 1. Minimize changes to the network. We should reuse existing Bitcoin code and preserve existing software behavior, workflows, user expectations, incentives, and compatibility whenever possible.
 
-P2MR leverages the battle tested P2TR, tapleaf and tapscript code already in Bitcoin, reducing the implementation burden on wallets, exchanges, and libraries that can reuse code they already have. This approach reduces complexity and minimizes implementation risks.
+P2MR leverages the battle tested P2TR, leaf and tapscript code already in Bitcoin, reducing the implementation burden on wallets, exchanges, and libraries that can reuse code they already have. This approach reduces complexity and minimizes implementation risks.
 
 2. Create the safest possible path for the addition of post-quantum signature integrations, in the event that they are used in the future.
 
@@ -241,7 +241,7 @@ A P2MR output is a native SegWit output (see [[bip-0141.mediawiki|BIP 141]]) wit
 ** Call the second-to-last stack element ''s'', the script (as defined in [[bip-0341.mediawiki|BIP 341]]).
 ** The last stack element is called the control block ''c'', and must have length ''1 + 32 * m'', for a value of ''m'' that is an integer between 0 and 128, inclusive. Fail if it does not have such a length.
 ** Let ''v = c[0] & 0xfe'' be the ''leaf version'' (as defined in [[bip-0341.mediawiki|BIP 341]]). To maintain ''leaf version'' encoding compatibility the last bit of c[0] is unused and must be 1.<ref>Why set the last bit of c[0] to one? Consider a faulty implementation that deserializes the ''leaf version'' as c[0] rather than c[0] & 0xfe for both P2TR and P2MR. If they test against P2MR outputs and require that last bit is 1, this deserialization bug will cause an immediate error.</ref>
-** Let ''k<sub>0</sub> = hash<sub>TapLeaf</sub>(v || compact_size(size of s) || s)''; also call it the ''tapleaf hash''.
+** Let ''k<sub>0</sub> = hash<sub>TapLeaf</sub>(v || compact_size(size of s) || s)''; also call it the ''leaf hash''. In SegWit v2 the object is a leaf; the tagged-hash tag remains "TapLeaf".
 ** For ''j'' in ''[0,1,...,m-1]'':
 *** Let ''e<sub>j</sub> = c[1+32j:33+32j]''.
 *** Let ''k<sub>j+1</sub>'' depend on whether ''k<sub>j</sub> < e<sub>j</sub>'' (lexicographically):
@@ -311,7 +311,7 @@ A P2MR witness will be smaller than the witness to an equivalent P2TR script pat
 
 ==Performance Impact==
 
-P2MR is slightly more computationally performant than P2TR script path spends, as the operations to spend a P2MR output is a strict subset of the operations needed to perform a script path spend on a P2TR output.
+P2MR is slightly more computationally performant than P2TR script path spends, as the operations to spend a P2MR output are a strict subset of the operations needed to perform a script path spend on a P2TR output.
 
 ==Backward Compatibility==
 
@@ -415,6 +415,7 @@ A script tree output type, similar to Pay-to-Taproot (P2TR), but with the quantu
 
 To help implementers understand updates to this BIP, we keep a list of substantial changes.
 
+* __0.12.2__  (2026-12-03) - In SegWit v2 spending-rule prose, name the object a leaf. The tagged-hash tag remains TapLeaf.
 * __0.12.1__  (2026-07-24):
 ** Add Python example implementation for construction of BIP 360 outputs and control blocks.
 ** Remove Rust and JS example implementations, which were moved to [https://github.com/jbride/libbitcoinpqc-bindings https://github.com/jbride/libbitcoinpqc-bindings].

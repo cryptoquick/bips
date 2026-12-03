@@ -1,0 +1,216 @@
+```
+  BIP: ?
+  Layer: Consensus (soft fork)
+  Title: MerkleScript
+  Authors: Hunter Beast <hunter@surmount.systems>
+  Status: Draft
+  Type: Specification
+  Assigned: ?
+  License: BSD-3-Clause
+  Requires: 360
+```
+
+## Abstract
+
+BIP 360 defines Pay-to-Merkle-Root outputs as SegWit version 2. Assigned script-path execution at leaf 0xc0 is Tapscript (BIP 342). MerkleScript is that same leaf on P2MR, with MASS overloading of the CHECKSIG-family opcodes. The QuBit PQ flag enables that overloading plus the initial MASS algorithms. Depth-zero P2MR trees stay anyone-can-spend as assigned in BIP 360. MerkleScript OP_CAT is a separate flag at that same leaf.
+
+MerkleScript is therefore BIP 342 at leaf version 0xc0 on P2MR: the same opcode numbers as Tapscript, with different CHECKSIG-family behavior than P2TR. It defines that overloading, the classical and post-quantum opcode subsets, the explicit CompactSize type prefix, reconstruction of MASS encodings from 32-byte pushes, and the independent OP_CAT flag.
+
+## Copyright
+
+This BIP is licensed under the BSD 3-clause license.
+
+## Motivation
+
+BIP 360 defines the P2MR output and the Merkle tree of scripts. Assigned BIP 360 executes a leaf with version 0xc0 under BIP 342 Tapscript rules, and skips script execution entirely at depth zero. MerkleScript is the P2MR-side overloading of that same leaf so Multi Algorithm Signature Scheme (MASS) primitives can be checked without a new leaf version.
+
+Tapscript on P2TR is left unchanged. Overloading the existing CHECKSIG-family opcode numbers on P2MR avoids a second leaf-version ecosystem while still letting P2TR keep BIP 342 size dispatch, disabled `OP_CHECKMULTISIG`, and OP_SUCCESS upgrade behavior.
+
+Post-quantum public keys and signatures are larger than the historical 520-byte stack-element limit can hold in one push, and the Reduced Data Permanent Soft Fork (RDPS) caps pushes at 32 bytes. MerkleScript reconstructs MASS encodings by concatenating consecutive pushes rather than inventing new opcodes per scheme. `OP_CAT` remains a separate, independently activated flag (Federalism/QuBit bit 7) and does not turn on CAT for P2TR.
+
+## Specification
+
+### Applicability
+
+These rules apply only to a segregated-witness spend whose scriptPubKey is a P2MR witness program as defined in [BIP 360](bip-0360.mediawiki) (SegWit version 2, 32-byte witness program) and whose witness stack contains a valid control block that selects a leaf of version 0xc0 at Merkle depth `m >= 1`.
+
+They do not apply to:
+
+* P2TR (SegWit version 1) spends, including Tapscript leaf 0xc0.
+* P2MR leaves whose version is not 0xc0.
+* P2MR trees of depth zero (`m = 0`).
+
+### Leaf version
+
+The MerkleScript leaf version is `0xc0` (decimal 192). This is the same even leaf version BIP 342 uses for Tapscript. Bindings vector `p2mr_single_leaf_script_tree` uses `leafVersion: 192`. `P2MR_LEAF_VERSION` in bitcoin-p2mr-pqc is `0xc0`.
+
+On P2TR, leaf `0xc0` remains Tapscript. On P2MR, leaf `0xc0` is Tapscript as assigned in BIP 360 until the QuBit PQ suite flag is active, and MerkleScript (this document) once that flag is active.
+
+Unknown non-`0xc0` leaves on P2MR stay the BIP 360 future-soft-fork success path: after the Merkle commitment is checked, script execution of those leaves must succeed.
+
+### Depth zero
+
+Assigned BIP 360, changelog 0.12.0 (2026-06-18), from [bitcoin/bips#2198](https://github.com/bitcoin/bips/pull/2198), makes depth-zero P2MR script trees anyone-can-spend after the commitment opens. BIP 360: if the leaf script is at depth zero, script execution is skipped and validation automatically succeeds.
+
+MerkleScript overloading therefore does not run at depth zero. MASS leaves need depth at least 1.
+
+### Relation to BIP 342
+
+When the QuBit PQ suite flag is active, a P2MR leaf `0xc0` is executed as BIP 342 Tapscript with the modifications in this document. Opcode numbers are not remapped. Overloading means the same opcode number has different behavior on P2MR than on P2TR.
+
+Unmodified BIP 342 rules that still apply include MINIMALIF, the tapscript sigops budget for executed signature opcodes with a non-empty signature, the 1000 combined stack and altstack element limit, and `OP_CODESEPARATOR` handling in the BIP 342 common signature message, except where RDPS or MASS reconstruction below replaces a size limit.
+
+### Signature-checking opcodes
+
+The six classical signature-checking opcodes in this tree, in historical order, are:
+
+1. `OP_CHECKSIG` (`0xac`)
+2. `OP_CHECKSIGVERIFY` (`0xad`)
+3. `OP_CHECKMULTISIG` (`0xae`), which BIP 342 disabled in Tapscript; classical MerkleScript may use it on P2MR only
+4. `OP_CHECKMULTISIGVERIFY` (`0xaf`), same P2MR-only re-enablement
+5. `OP_CHECKSIGADD` (`0xba`), as introduced in BIP 342
+6. `OP_CHECKSIGFROMSTACK` (`0xcc`), as introduced in [BIP 348](bip-0348.md)
+
+`OP_CHECKSIGFROMSTACKVERIFY` is named in BIP 119 and is not an opcode BIP in this tree. MerkleScript does not add it.
+
+#### Classical (elliptic-curve) schemes
+
+When the CompactSize type prefix selects an elliptic-curve MASS type (secp256k1 Schnorr, secp160k1 canary Schnorr, or K-521 once MASS defines its domain parameters), all six opcodes above are defined.
+
+`OP_CHECKMULTISIG` and `OP_CHECKMULTISIGVERIFY` use the pre-Tapscript stack layout, including the dummy element. This re-enablement is P2MR-only. P2TR Tapscript continues to disable those two opcodes as in BIP 342.
+
+`OP_CHECKSIGADD` keeps BIP 342 add semantics for classical types.
+
+`OP_CHECKSIGFROMSTACK` keeps BIP 348 stack layout (public key, message, signature) and verifies the reconstructed MASS signature against that message instead of the spending-transaction sighash. BIP 348 activation (QuBit bit 2) is independent of the PQ suite flag. When that CSFS flag is inactive, `0xcc` remains BIP 342 `OP_SUCCESS204`.
+
+The secp160k1 abbreviated Schnorr CHECKSIG variant used by the QuBit canary is enabled only inside MerkleScript.
+
+#### Post-quantum schemes
+
+PQ MASS types (ML-DSA-44, ML-DSA-87, SLH-DSA-SHA2-128s, SLH-DSA-SHA2-256s, and later reserved hash-based identifiers in MASS) may be used only with:
+
+* `OP_CHECKSIG`
+* `OP_CHECKSIGVERIFY`
+* `OP_CHECKSIGFROMSTACK`
+
+They do not use `OP_CHECKMULTISIG`, `OP_CHECKMULTISIGVERIFY`, or linear aggregation (`OP_CHECKSIGADD`). A PQ type prefix on those three opcodes fails verification.
+
+#### CompactSize type prefix
+
+MerkleScript requires an explicit Bitcoin CompactSize type prefix on signature-checking opcodes. Implicit size dispatch (BIP 342: a 32-byte public key is Schnorr, any other non-zero length is an unknown public key type) is dropped on P2MR MerkleScript.
+
+After the signature payload for an opcode is reconstructed as specified below, that payload begins with a Bitcoin CompactSize encoding of the MASS type integer. One CompactSize byte covers types `0x00` through `0xfc`. The remainder is the signature body. The public key is not inside the signature.
+
+Dispatch is by that CompactSize type, not by the length of the public key or signature. The MASS document lists the type integers. Hybrid means enough public-key and signature pairs are present for the bits set in that type integer. There is no separate hybrid type.
+
+Tapscript is unchanged: P2TR leaf `0xc0` still uses BIP 342 size dispatch and does not require a CompactSize type prefix.
+
+A CompactSize type integer that is not a MASS type defined at activation is an unknown type. Signature verification for an unknown type succeeds without checking a cryptographic signature, matching BIP 342 unknown public key types, so later MASS types can be added by soft fork. An empty signature is still the BIP 342 empty-signature path (CHECKSIG pushes 0; CHECKSIGVERIFY fails).
+
+#### Reconstructing MASS encodings from 32-byte pushes
+
+MASS public keys and signatures are reconstructed by concatenating consecutive stack pushes in stack order until the length defined for the selected type is reached. The last push may be shorter than the others. When RDPS is active, each of those pushes is at most 32 bytes.
+
+This reconstruction is performed by the signature-checking opcode. It does not require `OP_CAT`.
+
+Lengths cited from [libbitcoinpqc](https://github.com/cryptoquick/libbitcoinpqc) (accessed: 2026-12-03) headers:
+
+| Scheme | Public key (bytes) | Signature (bytes) | Source |
+|--------|--------------------|-------------------|--------|
+| secp256k1 Schnorr | 32 | 64 | libbitcoinpqc README; BIP 340 |
+| ML-DSA-44 | 1312 | 2420 | `include/libbitcoinpqc/ml_dsa.h` macros `ML_DSA_44_PUBLIC_KEY_SIZE` and `ML_DSA_44_SIGNATURE_SIZE` |
+| SLH-DSA-SHA2-128s | 32 | 7856 | `include/libbitcoinpqc/slh_dsa.h` macros `SLH_DSA_SHA2_128S_PUBLIC_KEY_SIZE` and `SLH_DSA_SHA2_128S_SIGNATURE_SIZE` |
+
+A 7856-byte SLH-DSA-SHA2-128s signature is 246 pushes under a 32-byte cap (245 pushes of 32 bytes and a final 16-byte push). An ML-DSA-44 public key is 41 pushes of 32 bytes. An ML-DSA-44 signature is 76 pushes (75 of 32 bytes and a final 20-byte push).
+
+libbitcoinpqc on that access date implements ML-DSA-44 and SLH-DSA-SHA2-128s only. Encoding lengths for ML-DSA-87 and SLH-DSA-SHA2-256s follow FIPS 204 Table 2 and FIPS 205 until those macros exist in the library:
+
+| Scheme | Public key (bytes) | Signature (bytes) | Source |
+|--------|--------------------|-------------------|--------|
+| ML-DSA-87 | 2592 | 4627 | [FIPS 204](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf) Table 2 (accessed: 2026-12-03) |
+| SLH-DSA-SHA2-256s | 64 | 29792 | [FIPS 205](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf) (accessed: 2026-12-03) |
+
+secp160k1 and K-521 encodings are specified in MASS (20-byte X and 20-byte `s` for the canary curve; 66-byte X and 132-byte signature for K-521 once domain parameters exist).
+
+If concatenation runs out of stack items before the selected type's length is reached, or if a push exceeds the active cap, the script fails.
+
+### OP_TWEAKADD
+
+[BIP 449](bip-0449.md) `OP_TWEAKADD` stays secp256k1 only. It is not defined for secp160k1, K-521, or any PQ MASS type.
+
+### OP_CAT
+
+Federalism/QuBit bit 7 is MerkleScript OP_CAT. This flag is independent of the PQ suite flag (bit 3). Each feature has its own BIP 8 version bit, its own TA/CA/AR, and its own config bits.
+
+When bit 7 is active, opcode `0x7e` (BIP 347 / `OP_SUCCESS126`) becomes `OP_CAT` at leaf `0xc0` on P2MR. Semantics match [BIP 347](bip-0347.mediawiki): pop the top two stack values, push their concatenation in stack order, and fail if fewer than two values are on the stack or if the concatenated value would exceed 520 bytes.
+
+This flag does not turn on CAT for P2TR. P2TR `0x7e` remains BIP 342 `OP_SUCCESS126` unless a separate Tapscript CAT deployment (BIP 347 itself) is active.
+
+When bit 7 is inactive, `0x7e` stays BIP 342 `OP_SUCCESS` on P2MR leaf `0xc0`, except that RDPS makes `OP_SUCCESS` illegal even unexecuted if RDPS is also active. In that inactive-CAT plus active-RDPS combination, a P2MR MerkleScript that contains `0x7e` anywhere is invalid even if that opcode is in an unexecuted branch. When bit 7 and RDPS are both active, `0x7e` is `OP_CAT` and is therefore not an `OP_SUCCESS`.
+
+### Resource limits
+
+Unless RDPS replaces them, BIP 342 resource limits apply: no 10000-byte script size limit, no 201 non-push opcode limit, the tapscript per-input sigops budget, 1000 stack plus altstack elements, and 520 bytes per stack element.
+
+When RDPS is active, witness and push payloads used to reconstruct MASS encodings are capped at 32 bytes as specified above. Executing a signature opcode with a non-empty reconstructed signature still decrements the BIP 342 sigops budget by 50.
+
+### Signature message
+
+For secp256k1 Schnorr types, the signature message is the BIP 342 common signature message extension of the BIP 341 common signature message, as BIP 360 already specifies for P2MR. MASS defines encodings, endianness, and verification for the other types, including the secp160k1 canary.
+
+## Rationale
+
+Separating P2MR output structure (BIP 360) from script semantics mirrors the BIP 341 / BIP 342 split. Reusing leaf `0xc0` rather than minting a new leaf version lets wallets keep one leaf-version code path. The behavior change is gated on the output type (P2MR versus P2TR) and on the PQ suite flag, not on a second version byte.
+
+Overloading CHECKSIG-family opcodes is the same opcode number used differently on P2MR than on P2TR. Re-enabling `OP_CHECKMULTISIG` and `OP_CHECKMULTISIGVERIFY` for classical MerkleScript is P2MR-only. BIP 342 disabled those opcodes in Tapscript because they are incompatible with batch verification. P2TR nodes that never enforce MerkleScript keep that disablement. PQ schemes skip MULTISIG and `OP_CHECKSIGADD` because those constructions assume small, linearly combinable elliptic-curve results that ML-DSA and SLH-DSA do not provide.
+
+BIP 342 dispatches on public-key length so a 32-byte key is Schnorr and any other length is a soft-fork hook. MASS types include 32-byte public keys that are not secp256k1 (SLH-DSA-SHA2-128s is 32 bytes; secp160k1 is 20). Implicit size dispatch cannot tell those apart. An explicit CompactSize type prefix removes that collision. Tapscript keeps size dispatch so P2TR is unchanged.
+
+RDPS rule 6 bans `OP_SUCCESS` even when unexecuted. That closes the BIP 342 upgrade path while RDPS is active, including opcode `0x7e`, unless the MerkleScript OP_CAT flag is also active. The interesting combinations are:
+
+* CAT inactive, RDPS inactive: `0x7e` is `OP_SUCCESS126` as in BIP 342.
+* CAT inactive, RDPS active: `0x7e` is illegal even unexecuted.
+* CAT active, RDPS inactive or active: `0x7e` is `OP_CAT` at P2MR leaf `0xc0` only.
+
+CAT is bit 7, not part of the PQ suite flag, so a node can accept P2MR MASS spends without enabling concatenation, and can enable concatenation without enabling PQ types.
+
+Reconstruction by consecutive 32-byte pushes exists because SLH-DSA-SHA2-128s signatures are 7856 bytes (246 chunks of at most 32 bytes) and because CAT must not be a hidden dependency of MASS. The opcode concatenates; CAT remains a general-purpose stack tool.
+
+Depth-zero P2MR trees are anyone-can-spend as assigned in BIP 360 so a single-leaf tree cannot lock funds to MerkleScript or MASS. Putting a MASS script at depth zero would not run. Wallets that want MerkleScript must use depth at least 1.
+
+`OP_TWEAKADD` is a secp256k1 group operation (order `n`, generator `G`). Defining it on a toy 160-bit curve or on a lattice scheme would not be the same operation, so it stays secp256k1 only.
+
+## Backward Compatibility
+
+Non-upgraded nodes treat SegWit version 2 witness programs as anyone-can-spend and generally will not relay them. Upgraded nodes that have not activated the PQ suite flag execute P2MR leaf `0xc0` as assigned BIP 360 / BIP 342 Tapscript.
+
+P2TR Tapscript is unchanged: leaf `0xc0` on witness version 1 still uses BIP 342, including disabled `OP_CHECKMULTISIG`, implicit 32-byte key dispatch, and `OP_SUCCESS126` at `0x7e` unless BIP 347 is separately active.
+
+Re-enabling `OP_CHECKMULTISIG` on P2MR does not re-enable it on P2TR.
+
+MerkleScript OP_CAT does not redefine `0x7e` on P2TR.
+
+Depth-zero P2MR anyone-can-spend behavior is already assigned in BIP 360 and is not altered here.
+
+## Deployment
+
+The QuBit PQ suite flag (Federalism/QuBit bit 3) enables MerkleScript overloading and the initial MASS algorithms on P2MR leaf `0xc0`. MerkleScript OP_CAT is Federalism/QuBit bit 7, a separate BIP 8 version bit with its own TA/CA/AR and config bits. Exact `nVersion` bit numbers are the Protocol Federalism Open Question (lowest free bits after csv bit 0 and segwit bit 1).
+
+## Reference Implementation
+
+Builds on the BIP 360 Python reference implementation and test vectors in the bitcoin/bips repository (`bip-0360/ref-impl`). MASS primitives and the sizes cited above are in [libbitcoinpqc](https://github.com/cryptoquick/libbitcoinpqc) (accessed: 2026-12-03). Bitcoin Inquisition provides a base for experimental script opcode testing. Full MerkleScript execution, CompactSize dispatch, and 32-byte reconstruction will be integrated with that library.
+
+## Open Questions
+
+* Discussion URL is omitted until the author pastes one.
+* Whether a CAT result is also bound by the RDPS 32-byte stack-element cap is specified in the Reduced Data Permanent Soft Fork document.
+* K-521 domain parameters `p`, `n`, and `G` remain a named Open Question in MASS. Type `0x02` is reserved until those parameters exist.
+
+## References
+
+[BIP 340](bip-0340.mediawiki), [BIP 341](bip-0341.mediawiki), [BIP 342](bip-0342.mediawiki), [BIP 347](bip-0347.mediawiki), [BIP 348](bip-0348.md), [BIP 360](bip-0360.mediawiki), [BIP 449](bip-0449.md), MASS, QuBit, Protocol Federalism, Reduced Data Permanent Soft Fork.
+
+[libbitcoinpqc](https://github.com/cryptoquick/libbitcoinpqc) (accessed: 2026-12-03).
+[FIPS 204](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf) (accessed: 2026-12-03).
+[FIPS 205](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf) (accessed: 2026-12-03).
+[bitcoin/bips#2198](https://github.com/bitcoin/bips/pull/2198) (depth-zero anyone-can-spend, BIP 360 0.12.0).
