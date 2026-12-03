@@ -72,7 +72,7 @@ The primary configuration is a bitfield integer named `-pf` (0-255 for the initi
 
 When a restriction feature is Activation Rejected, the operator also chooses hard AR or soft AR for that feature. Reasoning for each option should appear in the UI, documentation, and config help text, including the hard/soft AR help text above. BitBlend (bit 4) uses the BitBlend-specific AR help text above instead of that restriction-feature hard/soft choice.
 
-MerkleScript OP_CAT (bit 7) has a separate activation flag and its own config bitfields. Setting or clearing bit 7 does not set or clear the PQ Suite flag (bit 3), and the converse also holds.
+Every inventory bit (0-7) is independently configurable (TA/CA/AR). Mixed configurations are permitted. Setting or clearing any bit does not set or clear any other bit. One example: a node can accept P2MR MASS spends without concatenation, or enable CAT without the rest of the PQ suite.
 
 ### Activation Matrix
 
@@ -94,13 +94,13 @@ Notes per row:
 * Bit 0: Pure restriction. A canary is not proposed. Stakeholders may define one.
 * Bit 1: Working title from bitcoin/bips#1587. That draft is a separate BIP, an extension of CTV, not an amendment to assigned BIP 119. A canary is not proposed. Stakeholders may define one.
 * Bit 2: A canary is not proposed. Stakeholders may define one.
-* Bit 3: A single PQ flag activates P2MR together with the full MASS suite. That flag is independent of MerkleScript OP_CAT. Canary Activation is defined for this suite. The canary is the leaf commitment specified in MASS.
+* Bit 3: A single PQ flag activates P2MR together with the full MASS suite. Canary Activation is defined for this suite. The canary is the leaf commitment specified in MASS.
 * Bit 4: Overflow is the event. No pre-activation canary. Consensus rules live in working title bip-bitblend.md. Cite the paper ([BitBlend 2106](https://bitblend2106.github.io/bitcoin/BitBlend2106.pdf)). A node that selects Activation Rejected for BitBlend behaves as a non-upgraded node and stops accepting blocks after the wrap. That is a different operator choice than AR for a restriction feature.
 * Bit 5: A canary is not proposed. Stakeholders may define one.
 * Bit 6: A canary is not proposed. Stakeholders may define one. Consensus rules live in the RDPS feature BIP.
-* Bit 7: Separate activation flag from the PQ suite, with its own BIP 8 version bit, its own TA/CA/AR, and its own config bits. Opcode `0x7e` (BIP 347 / OP_SUCCESS126) becomes CAT at leaf `0xc0` on P2MR when this flag is active. This flag does not turn on CAT for P2TR. When the flag is inactive, `0x7e` stays BIP 342 OP_SUCCESS, except that RDPS makes OP_SUCCESS illegal even unexecuted if RDPS is active.
+* Bit 7: MerkleScript OP_CAT. Opcode `0x7e` (BIP 347 / OP_SUCCESS126) becomes CAT at leaf `0xc0` on P2MR when this flag is active. This flag does not turn on CAT for P2TR. When the flag is inactive, `0x7e` stays BIP 342 OP_SUCCESS, except that RDPS makes OP_SUCCESS illegal even unexecuted if RDPS is active.
 
-Each feature has its own BIP 8 version bit, its own TA/CA/AR, and its own config bits. CAT in particular has a separate activation flag and config bitfields. Exact `nVersion` bit numbers stay an Open Question (lowest free after csv bit 0 and segwit bit 1).
+Every inventory bit (0-7) is independently configurable (TA/CA/AR). Each feature has its own BIP 8 version bit, its own TA/CA/AR, and its own config bits. Mixed configurations are permitted. Exact `nVersion` bit numbers stay an Open Question (lowest free after csv bit 0 and segwit bit 1).
 
 Confirmation depth for any Canary is 100 blocks on the current best chain.
 
@@ -120,7 +120,7 @@ Protocol Federalism is Informational because it is a deployment mechanism, not a
 
 The generic names `-pf`, `-pfAT`, and `-pfUR` exist so this mechanism can outlive the present QuBit inventory. QuBit may alias the same bitfields as `-qubit`, `-qubitAT`, and `-qubitUR`. Implementations that only ship QuBit can expose the alias. Implementations that reuse Protocol Federalism for a different set of features should keep the generic names. Bitcoin Knobs (<https://github.com/TABConf/bitcoinknobs>) is the UI model: operators should see why each bit exists, not only the integer value.
 
-Eight independent features need eight independent flags. The matrix currently occupying `-pf` bits 0-7 is the QuBit inventory, including MerkleScript OP_CAT as bit 7. CAT is a separate flag from the PQ suite because enabling concatenation at leaf `0xc0` is not the same decision as enabling MASS algorithms and P2MR overloading. An operator may want post-quantum CHECKSIG-family overloading without CAT, or CAT without the rest of MASS. The PQ suite remains a single flag because those signature schemes share the P2MR output type and MerkleScript environment; activating them independently would create unnecessary combinatorial complexity.
+Eight independent features need eight independent flags. Every inventory bit (0-7) is independently configurable (TA/CA/AR). Mixed configurations are permitted. The matrix currently occupying `-pf` bits 0-7 is the QuBit inventory, including MerkleScript OP_CAT as bit 7. CAT occupies its own inventory bit because enabling concatenation at leaf `0xc0` is not the same decision as enabling MASS algorithms and P2MR overloading. One example of the general rule: a node can accept P2MR MASS spends without concatenation, or enable CAT without the rest of the PQ suite. The PQ suite remains a single flag because those signature schemes share the P2MR output type and MerkleScript environment; activating those schemes independently would create unnecessary combinatorial complexity.
 
 Each feature has its own BIP 8 `nVersion` bit so signaling, lock-in, and failure are tallied independently. Config bits on `-pf` and `-pfUR` are a local UI and are not a substitute for those on-chain bits. Exact `nVersion` positions stay an Open Question so this draft does not collide with csv bit 0, segwit bit 1, or any later assignment.
 

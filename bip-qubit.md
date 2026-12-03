@@ -37,7 +37,7 @@ Layer is Informational. QuBit is the packaging and inventory. Consensus rules li
 
 Signaling uses the Protocol Federalism mechanism. Shared start height is the first retarget boundary on or after 2026-12-25. Shared timeout is the retarget boundary nearest 2140-01-03. Activation modes, thresholds, Canary depth, hard versus soft Activation Rejected, and the generic `-pf` / `-pfAT` / `-pfUR` surface are specified in the Protocol Federalism BIP. This BIP defines only the QuBit names for those knobs and the set of features that use the window.
 
-Each feature has its own BIP 8 version bit, its own TA/CA/AR choice, and its own config bits. MerkleScript OP_CAT in particular has a separate activation flag and config bitfields from the PQ suite.
+Every inventory bit (0-7) is independently configurable (TA/CA/AR). Each feature has its own BIP 8 version bit, its own TA/CA/AR choice, and its own config bits. Mixed configurations are permitted. One example: a node can accept P2MR MASS spends without concatenation, or enable CAT without the rest of the PQ suite.
 
 ### Pay-to-Merkle-Root and the QuBit name
 
@@ -47,7 +47,7 @@ BIP 360 defines Pay-to-Merkle-Root outputs as SegWit version 2. Assigned script-
 
 ### Feature inventory
 
-Each feature occupies one bit of the QuBit bitfield. Bit numbers match Protocol Federalism bits 0-7. Activation of a feature is independent. Compatibility across combinations is established by exhaustive test vectors in the Federalism and feature work, not by restating consensus here.
+Each feature occupies one bit of the QuBit bitfield. Bit numbers match Protocol Federalism bits 0-7. Every inventory bit (0-7) is independently configurable (TA/CA/AR). Mixed configurations are permitted. Compatibility across combinations is established by exhaustive test vectors in the Federalism and feature work, not by restating consensus here.
 
 | Bit | Feature | Normative specification |
 |-----|---------|-------------------------|
@@ -66,7 +66,7 @@ Bit 4 cites the BitBlend working title [bip-bitblend.md](bip-bitblend.md).
 
 Bit 6 cites the Reduced Data Permanent Soft Fork working title [bip-reduced-data-permanent.md](bip-reduced-data-permanent.md).
 
-Bit 7 cites BIP 347 `OP_CAT` at P2MR leaf `0xc0`. Opcode number `0x7e` (BIP 347 / OP_SUCCESS126) becomes CAT at that leaf on P2MR when bit 7 is active. The flag is independent of the PQ suite flag (bit 3). It does not turn on CAT for P2TR.
+Bit 7 cites BIP 347 `OP_CAT` at P2MR leaf `0xc0`. Opcode number `0x7e` (BIP 347 / OP_SUCCESS126) becomes CAT at that leaf on P2MR when bit 7 is active. It does not turn on CAT for P2TR.
 
 ### Configuration knobs
 
@@ -93,7 +93,7 @@ BitBlend (bit 4) has no pre-activation canary.
 
 QuBit is an Informational packaging BIP so the inventory can name eight independently activated features without duplicating their consensus text. Putting Layer at Informational keeps this document from becoming a hidden ninth consensus spec. Operators still get one named bundle and one bitfield. Feature authors still own the rules.
 
-The bitfield is already sized 0-255. Seven rows left bit 7 unused and understated the CAT work. Matching table order to bits 0-7, with MerkleScript OP_CAT last, keeps Federalism and QuBit on the same matrix. CAT is a separate flag because enabling concatenation at P2MR leaf `0xc0` is not the same decision as enabling MASS overloading of CHECKSIG-family opcodes, and because CAT must not turn on for P2TR.
+The bitfield is already sized 0-255. Seven rows left bit 7 unused and understated the CAT work. Matching table order to bits 0-7, with MerkleScript OP_CAT last, keeps Federalism and QuBit on the same matrix. CAT occupies its own inventory bit because enabling concatenation at P2MR leaf `0xc0` is not the same decision as enabling MASS overloading of CHECKSIG-family opcodes, and because CAT must not turn on for P2TR. That pairing is one example of the general rule that every inventory bit (0-7) is independently configurable (TA/CA/AR).
 
 A single PQ flag (bit 3) avoids combinatorial activation bits for schemes that share the P2MR output type, MerkleScript leaf `0xc0`, and the MASS type prefix. Depth-zero P2MR trees remain anyone-can-spend as assigned in BIP 360, so MerkleScript overloading and MASS leaves are not a depth-zero story.
 

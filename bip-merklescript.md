@@ -14,7 +14,7 @@
 
 BIP 360 defines Pay-to-Merkle-Root outputs as SegWit version 2. Assigned script-path execution at leaf 0xc0 is Tapscript (BIP 342). MerkleScript is that same leaf on P2MR, with MASS overloading of the CHECKSIG-family opcodes. The QuBit PQ flag enables that overloading plus the initial MASS algorithms. Depth-zero P2MR trees stay anyone-can-spend as assigned in BIP 360. MerkleScript OP_CAT is a separate flag at that same leaf.
 
-MerkleScript is therefore BIP 342 at leaf version 0xc0 on P2MR: the same opcode numbers as Tapscript, with different CHECKSIG-family behavior than P2TR. It defines that overloading, the classical and post-quantum opcode subsets, the explicit CompactSize type prefix, reconstruction of MASS encodings from 32-byte pushes, and the independent OP_CAT flag.
+MerkleScript is therefore BIP 342 at leaf version 0xc0 on P2MR: the same opcode numbers as Tapscript, with different CHECKSIG-family behavior than P2TR. It defines that overloading, the classical and post-quantum opcode subsets, the explicit CompactSize type prefix, reconstruction of MASS encodings from 32-byte pushes, and the separate OP_CAT flag.
 
 ## Copyright
 
@@ -26,7 +26,7 @@ BIP 360 defines the P2MR output and the Merkle tree of scripts. Assigned BIP 360
 
 Tapscript on P2TR is left unchanged. Overloading the existing CHECKSIG-family opcode numbers on P2MR avoids a second leaf-version ecosystem while still letting P2TR keep BIP 342 size dispatch, disabled `OP_CHECKMULTISIG`, and OP_SUCCESS upgrade behavior.
 
-Post-quantum public keys and signatures are larger than the historical 520-byte stack-element limit can hold in one push, and the Reduced Data Permanent Soft Fork (RDPS) caps pushes at 32 bytes. MerkleScript reconstructs MASS encodings by concatenating consecutive pushes rather than inventing new opcodes per scheme. `OP_CAT` remains a separate, independently activated flag (Federalism/QuBit bit 7) and does not turn on CAT for P2TR.
+Post-quantum public keys and signatures are larger than the historical 520-byte stack-element limit can hold in one push, and the Reduced Data Permanent Soft Fork (RDPS) caps pushes at 32 bytes. MerkleScript reconstructs MASS encodings by concatenating consecutive pushes rather than inventing new opcodes per scheme. `OP_CAT` remains a separate flag (Federalism/QuBit bit 7), independently configurable like every other inventory bit, and does not turn on CAT for P2TR.
 
 ## Specification
 
@@ -81,7 +81,7 @@ When the CompactSize type prefix selects an elliptic-curve MASS type (secp256k1 
 
 `OP_CHECKSIGADD` keeps BIP 342 add semantics for classical types.
 
-`OP_CHECKSIGFROMSTACK` keeps BIP 348 stack layout (public key, message, signature) and verifies the reconstructed MASS signature against that message instead of the spending-transaction sighash. BIP 348 activation (QuBit bit 2) is independent of the PQ suite flag. When that CSFS flag is inactive, `0xcc` remains BIP 342 `OP_SUCCESS204`.
+`OP_CHECKSIGFROMSTACK` keeps BIP 348 stack layout (public key, message, signature) and verifies the reconstructed MASS signature against that message instead of the spending-transaction sighash. BIP 348 activation (QuBit bit 2) is independently configurable like every other inventory bit. When that CSFS flag is inactive, `0xcc` remains BIP 342 `OP_SUCCESS204`.
 
 The secp160k1 abbreviated Schnorr CHECKSIG variant used by the QuBit canary is enabled only inside MerkleScript.
 
@@ -140,7 +140,7 @@ If concatenation runs out of stack items before the selected type's length is re
 
 ### OP_CAT
 
-Federalism/QuBit bit 7 is MerkleScript OP_CAT. This flag is independent of the PQ suite flag (bit 3). Each feature has its own BIP 8 version bit, its own TA/CA/AR, and its own config bits.
+Federalism/QuBit bit 7 is MerkleScript OP_CAT. Every inventory bit (0-7) is independently configurable (TA/CA/AR). Mixed configurations are permitted. One example: a node can accept P2MR MASS spends without concatenation, or enable CAT without the rest of the PQ suite. Each feature has its own BIP 8 version bit, its own TA/CA/AR, and its own config bits.
 
 When bit 7 is active, opcode `0x7e` (BIP 347 / `OP_SUCCESS126`) becomes `OP_CAT` at leaf `0xc0` on P2MR. Semantics match [BIP 347](bip-0347.mediawiki): pop the top two stack values, push their concatenation in stack order, and fail if fewer than two values are on the stack or if the concatenated value would exceed 520 bytes.
 
