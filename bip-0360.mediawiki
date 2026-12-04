@@ -9,7 +9,7 @@
   Type: Specification
   Assigned: 2024-12-18
   License: BSD-3-Clause
-  Version: 0.12.2
+  Version: 0.12.4
   Requires: 340, 341, 342
 </pre>
 
@@ -124,9 +124,9 @@ In other words, P2MR outputs commit to the Merkle root of a script tree without 
 
 This output type is designed to offer users protection against long exposure quantum attacks as well as a practical output type with which post-quantum signatures may be used if such signatures are adopted in the future.
 
-Since P2MR outputs have no key path spend, they omit the Taproot internal key. Instead, a P2MR output includes the 32-byte root of the script tree as defined in [[bip-0341.mediawiki|BIP 341]] hashed with the tag "TapBranch" as shown below.
+Since P2MR outputs have no key path spend, they omit the Taproot internal key. Instead, a P2MR output includes the 32-byte root of the script tree as defined in [[bip-0341.mediawiki|BIP 341]] hashed with the tag "TapBranch" as shown below. That 32-byte root is the witness program in the <code>scriptPubKey</code> after <code>OP_2</code>.
 
-[[File:bip-0360/media/merkletree.png|thumb|Construction of P2MR  script tree root, scriptPubkey, and Witness]]
+[[File:bip-0360/media/merkletree.png|thumb|Construction of the P2MR script tree root, the scriptPubKey (witness program), and the witness field]]
 
 To construct a P2MR output, we follow the process outlined in [[bip-0341.mediawiki|BIP 341]] to compute the final tapbranch hash, which is the merkle root of the script leaves; however, instead of tweaking the internal key with the root of the Merkle tree (as is the case with P2TR outputs), P2MR outputs commit only to final tapbranch hash, which is tagged, "TapBranch".
 
@@ -137,22 +137,11 @@ CDE = tagged_hash("TapBranch", CD + E)
 ABCDE = tagged_hash("TapBranch", AB + CDE)
 </source>
 
-A P2MR input witness provides the following:
+The witness field (<code>txinwitness</code>) for spending a P2MR output is specified in [[bip-merklescript.md|MerkleScript: SegWit version 2 spending rules]] (working title <code>bip-merklescript.md</code>). MerkleScript is the spend-spec home for the witness field: the initial stack, the leaf script, the control block (control byte plus Merkle path of ''32 * m'' bytes, with no internal key), the optional annex whose first byte is <code>0x50</code>, and the merkle-path check against this BIP's witness program.
 
-<source>
-initial stack element 0,
-...,
-initial stack element N,
-leaf script,
-control block = [control byte, 32*m byte Merkle path] # m is the depth of the script in the Merkle tree
-</source>
+This BIP specifies the witness program. It does not restate the spend algorithm. Annex details live in MerkleScript.
 
-The initial stack elements of P2MR follow the same rules as P2TR script path spends.
-That is, they place elements on the stack to be evaluated by the leaf script.
-
-The control block is a ''1 + 32 * m'' byte array, where the first byte is the control byte and the next ''32 * m'' bytes are the Merkle path to the leaf script. The control byte is the same as the control byte in a P2TR control block, including the 7 bits which are used to specify the leaf version. The parity bit of the control byte is always 1, since P2MR does not have a key path spend. Unlike P2TR, we omit the public key from the control block as it is not needed in P2MR. We maintain support for the optional annex in the witness (see Specification section below for more details).
-
-Unlike P2TR, script trees of depth 0 - those with a single leaf script - are considered anyone-can-spend in P2MR, which discourages the use of depth-zero script trees today while still allowing them to be repurposed in a future soft-fork.
+Depth-zero anyone-can-spend remains assigned in [[#Script Validation|Script Validation]] and is restated in MerkleScript.
 
 ==Rationale==
 
@@ -178,9 +167,9 @@ We designed P2MR with an eye towards integrating post-quantum signatures in the 
 
 While P2TR outputs (and the use of key path spend) will remain an option for folks wishing to use them, we aim to be clear about the tradeoffs of using P2MR outputs, which disable the key path spend for the benefit of quantum resistance.
 
-The witness to a P2MR spend is always larger than the witness to a P2TR key path spend. This is because a P2TR key path spend requires only a Schnorr signature in the witness. For P2MR, the witness must include the chosen leaf script, the initial stack, and a control block consisting of the control byte and Merkle path.
+The witness field of a P2MR spend is always larger than the witness field of a P2TR key path spend. This is because a P2TR key path spend requires only a Schnorr signature in the witness field. For P2MR, the witness field must include the chosen leaf script, the initial stack, and a control block consisting of the control byte and Merkle path, as specified in MerkleScript.
 
-That said, the witness to a P2MR spend will always be smaller than the witness to an equivalent P2TR script path spend, because there is no longer any internal key in P2MR that must be revealed in the control block. For a more complete comparison of output type transaction sizes, the "Transaction Size and Fees" section may be reviewed later in this proposal.
+That said, the witness field of a P2MR spend will always be smaller than the witness field of an equivalent P2TR script path spend, because there is no longer any internal key in P2MR that must be revealed in the control block. For a more complete comparison of output type transaction sizes, the "Transaction Size and Fees" section may be reviewed later in this proposal.
 
 P2MR and P2TR share a nearly equivalent privacy profile with respect to the information leaked by spending.
 
@@ -227,41 +216,21 @@ OP_2 OP_PUSHBYTES_32 <hash>
 
 Where:
 * <code>OP_2</code> indicates SegWit version 2.
-* <code><hash></code> is the 32-byte Merkle root of the script tree.
+* <code><hash></code> is the 32-byte Merkle root of the script tree, the witness program. The witness field is the spending input's <code>txinwitness</code>, specified in MerkleScript.
 
 ===Script Validation===
 
-A P2MR output is a native SegWit output (see [[bip-0141.mediawiki|BIP 141]]) with version 2 and a 32-byte witness program. For the sake of comparison, we have — as much as possible — copied the language verbatim from the script validation section of [[bip-0341.mediawiki|BIP 341]].
+A P2MR output is a native SegWit output (see [[bip-0141.mediawiki|BIP 141]]) with version 2 and a 32-byte witness program. Let ''q'' be that 32-byte witness program (the second push in the <code>scriptPubKey</code>), the Merkle root of the script tree. This BIP specifies that witness program.
 
-* Let ''q'' be the 32-byte array containing the witness program (the second push in the scriptPubKey) which represents the Merkle root of the script tree.
-* Fail if the witness stack does not have two or more elements.
-* Fail if the witness stack has exactly two elements and the first byte of the last element is 0x50.
-* If there are at least three witness elements, and the first byte of the last element is 0x50, this last element is called ''annex a'' and is removed from the witness stack. The annex (or the lack thereof) is always covered by the signature and contributes to transaction weight, but is otherwise ignored during P2MR validation.
-* There must be at least two witness elements left.
-** Call the second-to-last stack element ''s'', the script (as defined in [[bip-0341.mediawiki|BIP 341]]).
-** The last stack element is called the control block ''c'', and must have length ''1 + 32 * m'', for a value of ''m'' that is an integer between 0 and 128, inclusive. Fail if it does not have such a length.
-** Let ''v = c[0] & 0xfe'' be the ''leaf version'' (as defined in [[bip-0341.mediawiki|BIP 341]]). To maintain ''leaf version'' encoding compatibility the last bit of c[0] is unused and must be 1.<ref>Why set the last bit of c[0] to one? Consider a faulty implementation that deserializes the ''leaf version'' as c[0] rather than c[0] & 0xfe for both P2TR and P2MR. If they test against P2MR outputs and require that last bit is 1, this deserialization bug will cause an immediate error.</ref>
-** Let ''k<sub>0</sub> = hash<sub>TapLeaf</sub>(v || compact_size(size of s) || s)''; also call it the ''leaf hash''. In SegWit v2 the object is a leaf; the tagged-hash tag remains "TapLeaf".
-** For ''j'' in ''[0,1,...,m-1]'':
-*** Let ''e<sub>j</sub> = c[1+32j:33+32j]''.
-*** Let ''k<sub>j+1</sub>'' depend on whether ''k<sub>j</sub> < e<sub>j</sub>'' (lexicographically):
-**** If ''k<sub>j</sub> < e<sub>j</sub>'': ''k<sub>j+1</sub> = hash<sub>TapBranch</sub>(k<sub>j</sub> || e<sub>j</sub>)''.
-**** If ''k<sub>j</sub> &ge; e<sub>j</sub>'': ''k<sub>j+1</sub> = hash<sub>TapBranch</sub>(e<sub>j</sub> || k<sub>j</sub>)''.
-** Let ''r = k<sub>m</sub>''.
-** If ''q &ne; r'', fail.
-** If ''m = 0'', succeed immediately.
-** Execute the script, according to the script rules specified in BIP 342, using the witness stack elements excluding the script ''s'', the control block ''c'', and the annex ''a'' if present, as initial stack. This implies that for the future leaf versions (non-''0xC0'') the execution must succeed.
+Spending a P2MR output interprets the witness field (<code>txinwitness</code>) as specified in [[bip-merklescript.md|MerkleScript: SegWit version 2 spending rules]] (working title <code>bip-merklescript.md</code>). MerkleScript is the spend-spec home for the witness field.
 
-The steps above follow the script path spend logic from [[bip-0341.mediawiki|BIP 341]] with the following changes:
+Until the PQ suite flag is active, leaf version <code>0xc0</code> execution remains [[bip-0342.mediawiki|BIP 342]] as this BIP already assigned.
 
-* The witness program is the Merkle root of the script tree and not a tweaked public key. This means that we skip directly to the BIP 341 script path validation.
-* We compute the script tree Merkle root ''r'' and compare it directly to the witness program ''q''.
-* The control block is ''1 + 32*m'' bytes, instead of ''33 + 32*m'' bytes.
-* If the leaf script is at depth zero, script execution is skipped and validation automatically succeeds.
+Depth-zero anyone-can-spend after the commitment opens remains assigned here: if the leaf is at depth zero, script execution is skipped and validation automatically succeeds. MerkleScript restates that assigned fact in the spend spec.
 
 ===Common Signature Message Construction===
 
-The [https://learnmeabitcoin.com/technical/upgrades/taproot/#common-signature-message common signature message] construction for P2MR outputs is exactly the same procedure as defined in [[bip-0342.mediawiki#user-content-Common_Signature_Message_Extension|BIP342 Common Signature Message]].
+The common signature message for a P2MR spend is specified in [[bip-merklescript.md|MerkleScript: SegWit version 2 spending rules]]. MerkleScript uses the same procedure as [[bip-0342.mediawiki#user-content-Common_Signature_Message_Extension|BIP 342 Common Signature Message]]. This BIP does not restate that procedure; the spend-side document is the one home.
 
 === Compatibility with BIP 141 ===
 
@@ -273,33 +242,35 @@ All P2MR and P2TR outputs are always the same size. P2MR inputs can be slightly 
 
 ====Comparison with P2TR key path spend====
 
-A P2MR witness will be larger than a P2TR witness when the P2TR output is spent via the key path spend. A witness to a P2TR key path spend is simply a signature. P2MR quantum resistance comes from removing the P2TR key path spend. Every P2MR spend is a P2TR script path spend and so requires a script, its input stack and a control block. Consequently, P2MR loses this size advantage of P2TR key path spends in order to gain quantum resistance.
+The size examples below are a witness field as specified in MerkleScript, for a BIP 342 <code>OP_CHECKSIG</code> leaf. The control block is ''1 + 32 * m'' bytes and contains no internal key.
 
-P2MR witness for a depth-1 tree (135 bytes):
+A P2MR witness field will be larger than a P2TR witness field when the P2TR output is spent via the key path spend. A witness field for a P2TR key path spend is simply a signature. P2MR quantum resistance comes from removing the P2TR key path spend. Every P2MR spend uses a MerkleScript witness field and so requires a script, its input stack, and a control block. Consequently, P2MR loses this size advantage of P2TR key path spends in order to gain quantum resistance.
+
+P2MR witness field for a depth-1 tree (135 bytes):
 
 <source>
-[count] (1 byte), # Number of elements in the witness
+[count] (1 byte), # Number of elements in the witness field
 [size] signature (1 + 64 bytes = 65 bytes),
 leaf script = [size] [OP_PUSHBYTES_32, 32-byte public key, OP_CHECKSIG] (1 + 1 + 32 + 1 bytes = 35 bytes),
 control block = [size] [control byte] [merkle path] (1 + 1 + 32 bytes = 34 bytes)
 </source>
 
-P2TR key path spend witness (66 bytes):
+P2TR key path spend witness field (66 bytes):
 
 <source>
-[count] (1 byte), # Number of elements in the witness
+[count] (1 byte), # Number of elements in the witness field
 [size] signature (1 + 64 bytes = 65 bytes)
 </source>
 
-Thus, the P2MR witness would be 135 - 66 = 69 bytes larger than a P2TR key path spend witness.
+Thus, the P2MR witness field would be 135 - 66 = 69 bytes larger than a P2TR key path spend witness field.
 
 The P2MR Merkle path must be included in the control block, increasing the size by ''32 * m'' bytes, where m is the depth of the leaf script.
-This would make such witness 37 + 32 * m bytes larger than a P2TR key path spend witness.<ref>If ''m >= 8'', then the compact size will use 3 bytes rather than 1 byte</ref>
+This would make such a witness field 37 + 32 * m bytes larger than a P2TR key path spend witness field.<ref>If ''m >= 8'', then the compact size will use 3 bytes rather than 1 byte</ref>
 
-P2MR witness, general case ''(103 + 32*m bytes)'':
+P2MR witness field, general case ''(103 + 32*m bytes)'':
 
 <source>
-[count] (1 byte), # Number of elements in the witness
+[count] (1 byte), # Number of elements in the witness field
 [size] signature (64 + 1 bytes = 65 bytes),
 leaf script = [size] [OP_PUSHBYTES_32, 32-byte public key, OP_CHECKSIG] (34 + 1 bytes = 35 bytes),
 control block = [size] [control byte] [Merkle path] (1 + 1 + 32*m = 2 + 32*m bytes)
@@ -307,15 +278,15 @@ control block = [size] [control byte] [Merkle path] (1 + 1 + 32*m = 2 + 32*m byt
 
 ====Comparison with P2TR script path spend====
 
-A P2MR witness will be smaller than the witness to an equivalent P2TR script path spend. This is because P2MR does not require inclusion of an internal public key in the control block to unlock and spend an output. For this reason, a P2MR witness will be 32 bytes smaller than an equivalent P2TR script path spend witness, except at ''m = 7'', where the two control blocks fall on opposite sides of the compact size boundary and the saving is 34 bytes.
+A P2MR witness field will be smaller than the witness field of an equivalent P2TR script path spend. This is because P2MR does not require inclusion of an internal public key in the control block to unlock and spend an output. For this reason, a P2MR witness field will be 32 bytes smaller than an equivalent P2TR script path spend witness field, except at ''m = 7'', where the two control blocks fall on opposite sides of the compact size boundary and the saving is 34 bytes.
 
 ==Performance Impact==
 
-P2MR is slightly more computationally performant than P2TR script path spends, as the operations to spend a P2MR output are a strict subset of the operations needed to perform a script path spend on a P2TR output.
+P2MR is slightly more computationally performant than P2TR script path spends. The operations to spend a P2MR output are a subset of the operations needed to perform a BIP 341 script path spend, as specified in MerkleScript.
 
 ==Backward Compatibility==
 
-Older wallets and nodes that have not been made compatible with SegWit version 2 and P2MR will not understand these outputs. Per [[bip-0350.mediawiki|BIP 350]] older wallets should be able to spend funds to SegWit version 2 outputs. Users should ensure they are using updated wallets and nodes to receive P2MR outputs and validate transactions using P2MR outputs. P2MR is fully compatible with tapscript and existing tapscript programs can be used in P2MR outputs mostly without modification (but depth-zero script trees will be anyone-can-spend in P2MR!). P2MR can also support future script upgrades with new leaf versions.
+Older wallets and nodes that have not been made compatible with SegWit version 2 and P2MR will not understand these outputs. Per [[bip-0350.mediawiki|BIP 350]] older wallets should be able to spend funds to SegWit version 2 outputs. Users should ensure they are using updated wallets and nodes to receive P2MR outputs and validate transactions using P2MR outputs. P2MR is fully compatible with tapscript and existing tapscript programs can be used in P2MR outputs mostly without modification. Depth-zero script trees are anyone-can-spend in P2MR, as assigned in [[#Script Validation|Script Validation]] and restated in [[bip-merklescript.md|MerkleScript: SegWit version 2 spending rules]]. P2MR can also support future script upgrades with new leaf versions.
 
 ==Security==
 
@@ -343,7 +314,7 @@ We also imagine the possibility of introducing multiple post-quantum signatures 
 
 Test vector data for creation of P2MR UTXOs can be found [https://github.com/bitcoin/bips/blob/master/bip-0360/ref-impl/common/tests/data/p2mr_construction.json here].
 
-These test vectors build off of the test vectors for [[bip-0341.mediawiki|BIP 341]] (Taproot). One important distinction is that the P2MR test vectors do not include keypath spend scenarios.
+These test vectors build off of the test vectors for [[bip-0341.mediawiki|BIP 341]] (Taproot). One important distinction is that the P2MR test vectors do not include keypath spend scenarios. Control-block construction for the spend is specified in [[bip-merklescript.md|MerkleScript: SegWit version 2 spending rules]].
 
 Also included is a [https://github.com/bitcoin/bips/tree/master/bip-0360/ref-impl/python python implementation]. One of its tests demonstrates a tapscript that requires a secp256k1 signature to spend the P2MR UTXO (modeled after one of the extremely valuable examples provided by [https://learnmeabitcoin.com/technical/upgrades/taproot/#example-3-script-path-spend-signature this Taproot script path spend example]. Similar to BIP 341 test vectors, all signatures are created with an all-zero (0x0000...0000) [[bip-0340.mediawiki|BIP 340]] auxiliary randomness array.
 
@@ -415,6 +386,8 @@ A script tree output type, similar to Pay-to-Taproot (P2TR), but with the quantu
 
 To help implementers understand updates to this BIP, we keep a list of substantial changes.
 
+* __0.12.4__  (2026-12-03) - Design, figure, and size tables name the witness field as specified in MerkleScript. This BIP specifies the witness program. Common signature message points at MerkleScript.
+* __0.12.3__  (2026-12-03) - Script Validation of the witness field is specified in MerkleScript. This BIP specifies the witness program.
 * __0.12.2__  (2026-12-03) - In SegWit v2 spending-rule prose, name the object a leaf. The tagged-hash tag remains TapLeaf.
 * __0.12.1__  (2026-07-24):
 ** Add Python example implementation for construction of BIP 360 outputs and control blocks.

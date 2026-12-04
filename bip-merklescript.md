@@ -1,20 +1,20 @@
 ```
   BIP: ?
   Layer: Consensus (soft fork)
-  Title: MerkleScript
+  Title: MerkleScript: SegWit version 2 spending rules
   Authors: Hunter Beast <hunter@surmount.systems>
   Status: Draft
   Type: Specification
   Assigned: ?
   License: BSD-3-Clause
-  Requires: 360
+  Requires: 341, 342, 360
 ```
 
 ## Abstract
 
-BIP 360 defines Pay-to-Merkle-Root outputs as SegWit version 2. Assigned script-path execution at leaf 0xc0 is Tapscript (BIP 342). MerkleScript is that same leaf on P2MR, with MASS overloading of the CHECKSIG-family opcodes. The QuBit PQ flag enables that overloading plus the initial MASS algorithms. Depth-zero P2MR trees stay anyone-can-spend as assigned in BIP 360. MerkleScript OP_CAT is a separate flag at that same leaf.
+This document specifies MerkleScript: SegWit version 2 spending rules. BIP 360 defines Pay-to-Merkle-Root outputs as SegWit version 2. Assigned script-path execution at leaf 0xc0 is Tapscript (BIP 342). MerkleScript is that same leaf on P2MR, with MASS overloading of the CHECKSIG-family opcodes. The QuBit PQ flag enables that overloading plus the initial MASS algorithms. Depth-zero P2MR trees stay anyone-can-spend as assigned in BIP 360. MerkleScript OP_CAT is a separate flag at that same leaf.
 
-MerkleScript is therefore BIP 342 at leaf version 0xc0 on P2MR: the same opcode numbers as Tapscript, with different CHECKSIG-family behavior than P2TR. It defines that overloading, the classical and post-quantum opcode subsets, the explicit CompactSize type prefix, reconstruction of MASS encodings from 32-byte pushes, and the separate OP_CAT flag.
+MerkleScript is therefore BIP 342 at leaf version 0xc0 on P2MR: the same opcode numbers as Tapscript, with different CHECKSIG-family behavior than P2TR. It defines the witness field for a SegWit version 2 spend, that overloading, the classical and post-quantum opcode subsets, the explicit CompactSize type prefix, reconstruction of MASS encodings from 32-byte pushes, the BIP 342 common signature message, and the separate OP_CAT flag.
 
 ## Copyright
 
@@ -22,17 +22,66 @@ This BIP is licensed under the BSD 3-clause license.
 
 ## Motivation
 
-BIP 360 defines the P2MR output and the Merkle tree of scripts. Assigned BIP 360 executes a leaf with version 0xc0 under BIP 342 Tapscript rules, and skips script execution entirely at depth zero. MerkleScript is the P2MR-side overloading of that same leaf so Multi Algorithm Signature Scheme (MASS) primitives can be checked without a new leaf version.
+BIP 360 defines the P2MR output: the witness program (`OP_2` plus a 32-byte merkle root), the address format, and how leaves hash to that root. This document specifies the witness field (`txinwitness`) when spending that program, then the P2MR-side overloading of leaf 0xc0 so Multi Algorithm Signature Scheme (MASS) primitives can be checked without a new leaf version. Assigned BIP 360 executes a leaf with version 0xc0 under BIP 342 Tapscript rules until the QuBit PQ suite flag is active, and skips script execution entirely at depth zero.
 
 Tapscript on P2TR is left unchanged. Overloading the existing CHECKSIG-family opcode numbers on P2MR avoids a second leaf-version ecosystem while still letting P2TR keep BIP 342 size dispatch, disabled `OP_CHECKMULTISIG`, and OP_SUCCESS upgrade behavior.
 
 Post-quantum public keys and signatures are larger than the historical 520-byte stack-element limit can hold in one push, and the Reduced Data Permanent Soft Fork (RDPS) caps pushes at 32 bytes. MerkleScript reconstructs MASS encodings by concatenating consecutive pushes rather than inventing new opcodes per scheme. `OP_CAT` remains a separate flag (Federalism/QuBit bit 7), independently configurable like every other inventory bit, and does not turn on CAT for P2TR.
 
+## Relation to other BIPs
+
+| BIP | Title | Relation |
+|-----|-------|----------|
+| [141](bip-0141.mediawiki) | Segregated Witness (Consensus layer) | SegWit version and witness field. P2MR is version 2. |
+| [341](bip-0341.mediawiki) | Taproot: SegWit version 1 spending rules | Version-1 analogue. This document is the version-2 spend spec. |
+| [342](bip-0342.mediawiki) | Validation of Taproot Scripts | Opcode baseline at leaf `0xc0`. This document overloads CHECKSIG-family behavior on P2MR. |
+| [347](bip-0347.mediawiki) | OP_CAT in Tapscript | Same opcode `0x7e`. This document's CAT flag is P2MR-only and independently configurable. BIP 347 is a citation, not a Requires dependency. |
+| [348](bip-0348.md) | CHECKSIGFROMSTACK | One of the six classical signature-checking opcodes this document names. |
+| [360](bip-0360.mediawiki) | Pay-to-Merkle-Root (P2MR) | Witness program and merkle-root construction. This document interprets the witness field when spending that program. |
+| [449](bip-0449.md) | OP_TWEAKADD | secp-only. Not overloaded for PQ. |
+| [MASS](bip-mass.md) | Multi Algorithm Signature Scheme | Algorithms and type bytes inside these leaves. Working title. |
+| [RDPS](bip-reduced-data-permanent.md) | Reduced Data Permanent Soft Fork | 32-byte push cap that reconstruction uses. Working title. |
+| [Protocol Federalism](bip-protocol-federalism.md) / [QuBit](bip-qubit.md) | Informational | Per-feature flags. Every inventory bit is independently configurable. |
+
 ## Specification
+
+### Witness field
+
+The **witness program** is the 32-byte merkle root in the `scriptPubKey`, as defined in [BIP 360](bip-0360.mediawiki). The **witness field** is the spending input's `txinwitness`. This document specifies the witness field. It does not redefine the witness program. The BIP 360 figure's top box is this document's witness field (`txinwitness`), and the `scriptPubKey` 32-byte push is the witness program defined in BIP 360.
+
+A P2MR output is a native SegWit output (see [BIP 141](bip-0141.mediawiki)) with version 2 and a 32-byte witness program. The following rules interpret the witness field when that program is spent. Language follows the script-path spend in [BIP 341](bip-0341.mediawiki) as adapted for P2MR.
+
+* Let *q* be the 32-byte array containing the witness program (the second push in the `scriptPubKey`) which represents the Merkle root of the script tree, as defined in BIP 360.
+* Fail if the witness field does not have two or more elements.
+* Fail if the witness field has exactly two elements and the first byte of the last element is `0x50`.
+* If there are at least three witness field elements, and the first byte of the last element is `0x50`, this last element is called *annex a* and is removed from the witness field. The annex (or the lack thereof) is always covered by the signature and contributes to transaction weight, but is otherwise ignored during P2MR validation.
+* There must be at least two witness field elements left.
+    * Call the second-to-last element *s*, the leaf script (as defined in BIP 341).
+    * The last element is called the control block *c*, and must have length `1 + 32 * m`, for a value of *m* that is an integer between 0 and 128, inclusive. Fail if it does not have such a length. The control block contains no internal key.
+    * Let *v = c[0] & 0xfe* be the *leaf version* (as defined in BIP 341). To maintain leaf version encoding compatibility the last bit of *c[0]* is unused and must be 1 (parity bit 1).
+    * Let *k<sub>0</sub> = hash<sub>TapLeaf</sub>(v || compact_size(size of s) || s)*; also call it the *leaf hash*. In SegWit v2 the object is a leaf; the tagged-hash tag remains `TapLeaf`.
+    * For *j* in *[0,1,...,m-1]*:
+        * Let *e<sub>j</sub> = c[1+32j:33+32j]*.
+        * Let *k<sub>j+1</sub>* depend on whether *k<sub>j</sub> < e<sub>j</sub>* (lexicographically):
+            * If *k<sub>j</sub> < e<sub>j</sub>*: *k<sub>j+1</sub> = hash<sub>TapBranch</sub>(k<sub>j</sub> || e<sub>j</sub>)*.
+            * If *k<sub>j</sub> >= e<sub>j</sub>*: *k<sub>j+1</sub> = hash<sub>TapBranch</sub>(e<sub>j</sub> || k<sub>j</sub>)*.
+    * Let *r = k<sub>m</sub>*.
+    * If *q != r*, fail. The recovered root *r* is compared to the witness program *q* from BIP 360.
+    * If *m = 0*, succeed immediately (anyone-can-spend after the commitment opens).
+    * The remaining witness field elements, excluding the leaf script *s*, the control block *c*, and the annex *a* if present, are the initial stack.
+
+The steps above follow the script path spend logic from BIP 341 with the following changes:
+
+* The witness program is the Merkle root of the script tree and not a tweaked public key. This means that we skip directly to the BIP 341 script path validation. BIP 360 specifies that program.
+* We compute the script tree Merkle root *r* and compare it directly to the witness program *q*.
+* The control block is `1 + 32*m` bytes, instead of `33 + 32*m` bytes: parity bit 1 and no internal key.
+* If the leaf script is at depth zero (*m = 0*), script execution is skipped and validation automatically succeeds.
+
+If *m >= 1* and the leaf version is `0xc0`, execute the leaf script on that initial stack. Assigned BIP 360 still says leaf `0xc0` is Tapscript until the PQ suite flag is active; MerkleScript is those spends once that flag is active, as specified below. Unknown non-`0xc0` leaves stay the BIP 360 future-soft-fork success path: after the Merkle commitment is checked, script execution of those leaves must succeed.
 
 ### Applicability
 
-These rules apply only to a segregated-witness spend whose scriptPubKey is a P2MR witness program as defined in [BIP 360](bip-0360.mediawiki) (SegWit version 2, 32-byte witness program) and whose witness stack contains a valid control block that selects a leaf of version 0xc0 at Merkle depth `m >= 1`.
+The leaf-`0xc0` execution rules below apply only to a SegWit spend whose `scriptPubKey` is a P2MR witness program as defined in [BIP 360](bip-0360.mediawiki) (SegWit version 2, 32-byte witness program) and whose witness field contains a valid control block that selects a leaf of version `0xc0` at Merkle depth `m >= 1`.
 
 They do not apply to:
 
@@ -50,7 +99,7 @@ Unknown non-`0xc0` leaves on P2MR stay the BIP 360 future-soft-fork success path
 
 ### Depth zero
 
-Assigned BIP 360, changelog 0.12.0 (2026-06-18), from [bitcoin/bips#2198](https://github.com/bitcoin/bips/pull/2198), makes depth-zero P2MR script trees anyone-can-spend after the commitment opens. BIP 360: if the leaf script is at depth zero, script execution is skipped and validation automatically succeeds.
+The witness field rules above succeed immediately when *m = 0* after the commitment opens. Assigned BIP 360, changelog 0.12.0 (2026-06-18), from [bitcoin/bips#2198](https://github.com/bitcoin/bips/pull/2198), records that depth-zero P2MR script trees are anyone-can-spend: if the leaf script is at depth zero, script execution is skipped and validation automatically succeeds.
 
 MerkleScript overloading therefore does not run at depth zero. MASS leaves need depth at least 1.
 
@@ -152,15 +201,17 @@ When bit 7 is inactive, `0x7e` stays BIP 342 `OP_SUCCESS` on P2MR leaf `0xc0`, e
 
 Unless RDPS replaces them, BIP 342 resource limits apply: no 10000-byte script size limit, no 201 non-push opcode limit, the tapscript per-input sigops budget, 1000 stack plus altstack elements, and 520 bytes per stack element.
 
-When RDPS is active, witness and push payloads used to reconstruct MASS encodings are capped at 32 bytes as specified above. Executing a signature opcode with a non-empty reconstructed signature still decrements the BIP 342 sigops budget by 50.
+When RDPS is active, witness field and push payloads used to reconstruct MASS encodings are capped at 32 bytes as specified above. Executing a signature opcode with a non-empty reconstructed signature still decrements the BIP 342 sigops budget by 50.
 
-### Signature message
+### Common Signature Message
 
-For secp256k1 Schnorr types, the signature message is the BIP 342 common signature message extension of the BIP 341 common signature message, as BIP 360 already specifies for P2MR. MASS defines encodings, endianness, and verification for the other types, including the secp160k1 canary.
+The common signature message construction for P2MR outputs is exactly the same procedure as defined in [BIP 342 Common Signature Message Extension](bip-0342.mediawiki#user-content-Common_Signature_Message_Extension). This document is the spend-side home for that rule. It does not invent a new sighash.
+
+For secp256k1 Schnorr types, the signature message is that BIP 342 extension of the [BIP 341 common signature message](bip-0341.mediawiki#common-signature-message). MASS defines encodings, endianness, and verification for the other types, including the secp160k1 canary.
 
 ## Rationale
 
-Separating P2MR output structure (BIP 360) from script semantics mirrors the BIP 341 / BIP 342 split. Reusing leaf `0xc0` rather than minting a new leaf version lets wallets keep one leaf-version code path. The behavior change is gated on the output type (P2MR versus P2TR) and on the PQ suite flag, not on a second version byte.
+Separating P2MR output structure (BIP 360: the witness program) from spending rules (this document: the witness field, then leaf `0xc0` execution) mirrors the BIP 341 / BIP 342 split. Reusing leaf `0xc0` rather than minting a new leaf version lets wallets keep one leaf-version code path. The behavior change is gated on the output type (P2MR versus P2TR) and on the PQ suite flag, not on a second version byte.
 
 Overloading CHECKSIG-family opcodes is the same opcode number used differently on P2MR than on P2TR. Re-enabling `OP_CHECKMULTISIG` and `OP_CHECKMULTISIGVERIFY` for classical MerkleScript is P2MR-only. BIP 342 disabled those opcodes in Tapscript because they are incompatible with batch verification. P2TR nodes that never enforce MerkleScript keep that disablement. PQ schemes skip MULTISIG and `OP_CHECKSIGADD` because those constructions assume small, linearly combinable elliptic-curve results that ML-DSA and SLH-DSA do not provide.
 
@@ -176,7 +227,7 @@ CAT is bit 7, not part of the PQ suite flag, so a node can accept P2MR MASS spen
 
 Reconstruction by consecutive 32-byte pushes exists because SLH-DSA-SHA2-128s signatures are 7856 bytes (246 chunks of at most 32 bytes) and because CAT must not be a hidden dependency of MASS. The opcode concatenates; CAT remains a general-purpose stack tool.
 
-Depth-zero P2MR trees are anyone-can-spend as assigned in BIP 360 so a single-leaf tree cannot lock funds to MerkleScript or MASS. Putting a MASS script at depth zero would not run. Wallets that want MerkleScript must use depth at least 1.
+Depth-zero P2MR trees are anyone-can-spend after the commitment opens, as specified in the witness field rules (assigned BIP 360 changelog 0.12.0), so a single-leaf tree cannot lock funds to MerkleScript or MASS. Putting a MASS script at depth zero would not run. Wallets that want MerkleScript must use depth at least 1.
 
 `OP_TWEAKADD` is a secp256k1 group operation (order `n`, generator `G`). Defining it on a toy 160-bit curve or on a lattice scheme would not be the same operation, so it stays secp256k1 only.
 
@@ -184,7 +235,7 @@ Depth-zero P2MR trees are anyone-can-spend as assigned in BIP 360 so a single-le
 
 Non-upgraded nodes treat SegWit version 2 witness programs as anyone-can-spend and generally will not relay them. Upgraded nodes that have not activated the PQ suite flag execute P2MR leaf `0xc0` as assigned BIP 360 / BIP 342 Tapscript.
 
-P2TR Tapscript is unchanged: leaf `0xc0` on witness version 1 still uses BIP 342, including disabled `OP_CHECKMULTISIG`, implicit 32-byte key dispatch, and `OP_SUCCESS126` at `0x7e` unless BIP 347 is separately active.
+P2TR Tapscript is unchanged: leaf `0xc0` on SegWit version 1 still uses BIP 342, including disabled `OP_CHECKMULTISIG`, implicit 32-byte key dispatch, and `OP_SUCCESS126` at `0x7e` unless BIP 347 is separately active.
 
 Re-enabling `OP_CHECKMULTISIG` on P2MR does not re-enable it on P2TR.
 
@@ -208,7 +259,7 @@ Builds on the BIP 360 Python reference implementation and test vectors in the bi
 
 ## References
 
-[BIP 340](bip-0340.mediawiki), [BIP 341](bip-0341.mediawiki), [BIP 342](bip-0342.mediawiki), [BIP 347](bip-0347.mediawiki), [BIP 348](bip-0348.md), [BIP 360](bip-0360.mediawiki), [BIP 449](bip-0449.md), MASS, QuBit, Protocol Federalism, Reduced Data Permanent Soft Fork.
+[BIP 141](bip-0141.mediawiki), [BIP 340](bip-0340.mediawiki), [BIP 341](bip-0341.mediawiki), [BIP 342](bip-0342.mediawiki), [BIP 347](bip-0347.mediawiki), [BIP 348](bip-0348.md), [BIP 360](bip-0360.mediawiki), [BIP 449](bip-0449.md), [MASS](bip-mass.md), [QuBit](bip-qubit.md), [Protocol Federalism](bip-protocol-federalism.md), [Reduced Data Permanent Soft Fork](bip-reduced-data-permanent.md).
 
 [libbitcoinpqc](https://github.com/cryptoquick/libbitcoinpqc) (accessed: 2026-12-03).
 [FIPS 204](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf) (accessed: 2026-12-03).

@@ -168,7 +168,7 @@
     <rect
        x="46.289471"
        y="39.860378"
-       width="224.37535"
+       width="310"
        height="21.216007"
        id="rect2700" />
     <rect
@@ -736,7 +736,7 @@
          y="54.458613"
          id="tspan50287"><tspan
            style="font-weight:bold"
-           id="tspan50285">P2MR Witness (input)</tspan></tspan></text>
+           id="tspan50285">P2MR witness field (input)</tspan></tspan></text>
     <rect
        style="fill:#e4bee3;fill-opacity:1;stroke:#000000;stroke-width:0.5;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
        id="rect12088"
@@ -984,7 +984,7 @@
        inkscape:export-ydpi="71.752861"><tspan
          x="447.46484"
          y="116.81994"
-         id="tspan50303">Witness Program</tspan></text>
+         id="tspan50303">witness program</tspan></text>
     <text
        xml:space="preserve"
        transform="matrix(0.26458333,0,0,0.26458333,-109.12454,29.833839)"
