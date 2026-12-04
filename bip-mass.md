@@ -12,7 +12,7 @@
 
 MASS specifies the cryptographic signature schemes that may be used inside Pay-to-Merkle-Root (P2MR) MerkleScript leaves. It covers post-quantum schemes and Schnorr signatures over multiple elliptic curves.
 
-BIP 360 defines Pay-to-Merkle-Root outputs as SegWit version 2. Assigned script-path execution at leaf 0xc0 is Tapscript (BIP 342). MerkleScript is that same leaf on P2MR, with MASS overloading of the CHECKSIG-family opcodes. The QuBit PQ flag enables that overloading plus the initial MASS algorithms. Depth-zero P2MR trees stay anyone-can-spend as assigned in BIP 360. MerkleScript OP_CAT is a separate flag at that same leaf.
+BIP 360 defines Pay-to-Merkle-Root outputs as SegWit version 2. Assigned script-path execution at leaf 0xc0 is Tapscript (BIP 342), on P2TR and on P2MR. MerkleScript is leaf version 0xc2 on P2MR, with MASS CHECKSIG-family opcodes. The QuBit PQ flag enables that leaf version plus the initial MASS algorithms. Depth-zero P2MR trees stay anyone-can-spend as assigned in BIP 360. MerkleScript OP_CAT is a separate flag at leaf 0xc2.
 
 In the QuBit deployment a single PQ activation flag (governed by Protocol Federalism) enables P2MR together with the initial MASS suite. Later reserved identifiers in this document are names only. They do not receive type integers in this version.
 
@@ -32,13 +32,13 @@ The secp160k1 scheme exists so the canary leaf commitment can be a small discret
 
 ### Relationship to BIP 360, MerkleScript, and QuBit
 
-BIP 360 defines Pay-to-Merkle-Root outputs as SegWit version 2. Assigned script-path execution at leaf 0xc0 is Tapscript (BIP 342). MerkleScript is that same leaf on P2MR, with MASS overloading of the CHECKSIG-family opcodes. The QuBit PQ flag enables that overloading plus the initial MASS algorithms. Depth-zero P2MR trees stay anyone-can-spend as assigned in BIP 360. MerkleScript OP_CAT is a separate flag at that same leaf.
+BIP 360 defines Pay-to-Merkle-Root outputs as SegWit version 2. Assigned script-path execution at leaf 0xc0 is Tapscript (BIP 342), on P2TR and on P2MR. MerkleScript is leaf version 0xc2 on P2MR, with MASS CHECKSIG-family opcodes. The QuBit PQ flag enables that leaf version plus the initial MASS algorithms. Depth-zero P2MR trees stay anyone-can-spend as assigned in BIP 360. MerkleScript OP_CAT is a separate flag at leaf 0xc2.
 
 English in SegWit v2 spending rules and in this document uses "leaf".
 
-MASS algorithms are available only inside MerkleScript. MerkleScript is BIP 342 at leaf version `0xc0` on P2MR, with overloaded CHECKSIG-family opcodes, as specified in the MerkleScript BIP. MASS leaves need depth at least 1. Depth-zero P2MR script trees are anyone-can-spend after the commitment opens, as assigned in BIP 360 changelog 0.12.0 (2026-06-18). Script execution is skipped at depth zero, so MASS verification does not run there.
+MASS algorithms are available only inside MerkleScript. MerkleScript is leaf version `0xc2` on P2MR, with MASS CHECKSIG-family opcodes, as specified in the MerkleScript BIP. MASS algorithms run at that leaf. MASS leaves need depth at least 1. Depth-zero P2MR script trees are anyone-can-spend after the commitment opens, as assigned in BIP 360 changelog 0.12.0 (2026-06-18). Script execution is skipped at depth zero, so MASS verification does not run there.
 
-Unknown non-`0xc0` leaves stay the BIP 360 future-soft-fork success path. Tapscript on P2TR is unchanged.
+Unknown non-`0xc0`/`0xc2` leaves stay the BIP 360 future-soft-fork success path. Tapscript (BIP 342) at leaf `0xc0` on P2TR and on P2MR is unchanged.
 
 ### Type prefix
 
@@ -186,7 +186,7 @@ Canary lock-in relative to reorgs and activation depth is specified by Protocol 
 
 ### Integration
 
-The QuBit PQ flag enables MerkleScript overloading of the CHECKSIG-family opcodes plus the initial MASS algorithms in this document. Adding a later reserved name requires an update to this document and a type integer assigned in that update. It does not require a new activation bit per algorithm.
+The QuBit PQ flag enables MerkleScript at leaf `0xc2` plus the initial MASS algorithms in this document. Adding a later reserved name requires an update to this document and a type integer assigned in that update. It does not require a new activation bit per algorithm.
 
 MASS does not change Tapscript. MASS does not assign BIP numbers. MASS does not define Protocol Federalism knobs.
 
@@ -218,7 +218,7 @@ MASS requires depth at least 1 because BIP 360 depth-zero trees skip script exec
 
 This is a consensus soft fork. It requires BIP 360.
 
-Non-upgraded nodes do not interpret MASS type prefixes or the new signature algorithms. They see P2MR outputs according to BIP 360. Upgraded nodes accept MASS spends only inside MerkleScript at leaf `0xc0` after the QuBit PQ flag is active, and only at depth at least 1.
+Non-upgraded nodes do not interpret MASS type prefixes or the new signature algorithms. They see P2MR outputs according to BIP 360. Upgraded nodes accept MASS spends only inside MerkleScript at leaf `0xc2` after the QuBit PQ flag is active, and only at depth at least 1.
 
 Tapscript on P2TR is unchanged. BIP 340 verification on P2TR is unchanged. Type prefixes are a MerkleScript requirement, not a Tapscript requirement.
 

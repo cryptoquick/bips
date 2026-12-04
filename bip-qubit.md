@@ -15,7 +15,7 @@ This BIP is the packaging and inventory for QuBit. It names the features that sh
 
 QuBit is the name for P2MR SegWit v2 plus MASS spending rules plus [libbitcoinpqc](https://github.com/cryptoquick/libbitcoinpqc).
 
-BIP 360 defines Pay-to-Merkle-Root outputs as SegWit version 2. Assigned script-path execution at leaf 0xc0 is Tapscript (BIP 342). MerkleScript is that same leaf on P2MR, with MASS overloading of the CHECKSIG-family opcodes. The QuBit PQ flag enables that overloading plus the initial MASS algorithms. Depth-zero P2MR trees stay anyone-can-spend as assigned in BIP 360. MerkleScript OP_CAT is a separate flag at that same leaf.
+BIP 360 defines Pay-to-Merkle-Root outputs as SegWit version 2. Assigned script-path execution at leaf 0xc0 is Tapscript (BIP 342), on P2TR and on P2MR. MerkleScript is leaf version 0xc2 on P2MR, with MASS CHECKSIG-family opcodes. The QuBit PQ flag enables that leaf version plus the initial MASS algorithms. Depth-zero P2MR trees stay anyone-can-spend as assigned in BIP 360. MerkleScript OP_CAT is a separate flag at leaf 0xc2.
 
 ## Copyright
 
@@ -43,7 +43,7 @@ Every inventory bit (0-7) is independently configurable (TA/CA/AR). Each feature
 
 QuBit is the name for P2MR SegWit v2 plus MASS spending rules plus [libbitcoinpqc](https://github.com/cryptoquick/libbitcoinpqc).
 
-BIP 360 defines Pay-to-Merkle-Root outputs as SegWit version 2. Assigned script-path execution at leaf 0xc0 is Tapscript (BIP 342). MerkleScript is that same leaf on P2MR, with MASS overloading of the CHECKSIG-family opcodes. The QuBit PQ flag enables that overloading plus the initial MASS algorithms. Depth-zero P2MR trees stay anyone-can-spend as assigned in BIP 360. MerkleScript OP_CAT is a separate flag at that same leaf.
+BIP 360 defines Pay-to-Merkle-Root outputs as SegWit version 2. Assigned script-path execution at leaf 0xc0 is Tapscript (BIP 342), on P2TR and on P2MR. MerkleScript is leaf version 0xc2 on P2MR, with MASS CHECKSIG-family opcodes. The QuBit PQ flag enables that leaf version plus the initial MASS algorithms. Depth-zero P2MR trees stay anyone-can-spend as assigned in BIP 360. MerkleScript OP_CAT is a separate flag at leaf 0xc2.
 
 ### Feature inventory
 
@@ -54,19 +54,21 @@ Each feature occupies one bit of the QuBit bitfield. Bit numbers match Protocol 
 | 0 | BIP 54 Consensus Cleanup | BIP 54 |
 | 1 | CTV HASH160 / ExtraData | working title [bip-ctv-hash160.md](bip-ctv-hash160.md) (resurrected [bitcoin/bips#1587](https://github.com/bitcoin/bips/pull/1587); this is not an amendment to assigned BIP 119) |
 | 2 | BIP 348 CSFS | BIP 348 |
-| 3 | PQ Suite | BIP 360, MerkleScript, MASS |
+| 3 | PQ Suite | BIP 360, MerkleScript at P2MR leaf `0xc2`, MASS |
 | 4 | BitBlend | working title bip-bitblend.md |
 | 5 | BIPs 300/301 Drivechains | BIPs 300, 301 |
 | 6 | RDPS | working title [bip-reduced-data-permanent.md](bip-reduced-data-permanent.md) (Reduced Data Permanent Soft Fork) |
-| 7 | MerkleScript OP_CAT | BIP 347 at P2MR leaf `0xc0` |
+| 7 | MerkleScript OP_CAT | BIP 347 at P2MR leaf `0xc2` |
 
 Bit 1 cites the unnumbered CTV HASH160 / ExtraData working title. That working title resurrects [bitcoin/bips#1587](https://github.com/bitcoin/bips/pull/1587) as a separate BIP, an extension of CTV, not an amendment to assigned BIP 119.
+
+Bit 3 enables leaf `0xc2` MerkleScript on P2MR plus the initial MASS algorithms.
 
 Bit 4 cites the BitBlend working title [bip-bitblend.md](bip-bitblend.md).
 
 Bit 6 cites the Reduced Data Permanent Soft Fork working title [bip-reduced-data-permanent.md](bip-reduced-data-permanent.md).
 
-Bit 7 cites BIP 347 `OP_CAT` at P2MR leaf `0xc0`. Opcode number `0x7e` (BIP 347 / OP_SUCCESS126) becomes CAT at that leaf on P2MR when bit 7 is active. It does not turn on CAT for P2TR.
+Bit 7 cites BIP 347 `OP_CAT` at P2MR leaf `0xc2`. Opcode number `0x7e` (BIP 347 / OP_SUCCESS126) becomes CAT at that leaf on P2MR when bit 7 is active. It does not turn on CAT for P2TR.
 
 ### Configuration knobs
 
@@ -93,9 +95,9 @@ BitBlend (bit 4) has no pre-activation canary.
 
 QuBit is an Informational packaging BIP so the inventory can name eight independently activated features without duplicating their consensus text. Putting Layer at Informational keeps this document from becoming a hidden ninth consensus spec. Operators still get one named bundle and one bitfield. Feature authors still own the rules.
 
-The bitfield is already sized 0-255. Seven rows left bit 7 unused and understated the CAT work. Matching table order to bits 0-7, with MerkleScript OP_CAT last, keeps Federalism and QuBit on the same matrix. CAT occupies its own inventory bit because enabling concatenation at P2MR leaf `0xc0` is not the same decision as enabling MASS overloading of CHECKSIG-family opcodes, and because CAT must not turn on for P2TR. That pairing is one example of the general rule that every inventory bit (0-7) is independently configurable (TA/CA/AR).
+The bitfield is already sized 0-255. Seven rows left bit 7 unused and understated the CAT work. Matching table order to bits 0-7, with MerkleScript OP_CAT last, keeps Federalism and QuBit on the same matrix. CAT occupies its own inventory bit because enabling concatenation at P2MR leaf `0xc2` is not the same decision as enabling MASS CHECKSIG-family opcodes, and because CAT must not turn on for P2TR. That pairing is one example of the general rule that every inventory bit (0-7) is independently configurable (TA/CA/AR).
 
-A single PQ flag (bit 3) avoids combinatorial activation bits for schemes that share the P2MR output type, MerkleScript leaf `0xc0`, and the MASS type prefix. Depth-zero P2MR trees remain anyone-can-spend as assigned in BIP 360, so MerkleScript overloading and MASS leaves are not a depth-zero story.
+A single PQ flag (bit 3) enables leaf `0xc2` MerkleScript. It avoids combinatorial activation bits for schemes that share the P2MR output type, that MerkleScript leaf, and the MASS type prefix. Depth-zero P2MR trees remain anyone-can-spend as assigned in BIP 360, so MerkleScript and MASS leaves are not a depth-zero story. `0xc0` does not gain MASS or CAT from these flags.
 
 CTV HASH160 / ExtraData is a resurrected working title from [bitcoin/bips#1587](https://github.com/bitcoin/bips/pull/1587), not an amendment to assigned BIP 119. Citing [bip-ctv-hash160.md](bip-ctv-hash160.md) keeps QuBit aligned with that split: HASH160 20-byte, HASH160 + ExtraData 21-byte, and SHA256 + ExtraData 33-byte modes belong in the extension BIP.
 
@@ -123,8 +125,8 @@ Feature-level reference implementations exist and will be integrated into a comm
 * CTV HASH160 / ExtraData: working title [bip-ctv-hash160.md](bip-ctv-hash160.md) (resurrected [bitcoin/bips#1587](https://github.com/bitcoin/bips/pull/1587))
 * BIP 348: https://github.com/bitcoin/bitcoin/pull/29270
 * BIP 360 / P2MR: https://github.com/bitcoin/bips/tree/master/bip-0360/ref-impl/python
-* MerkleScript and MASS: P2MR leaf `0xc0` overloading plus [libbitcoinpqc](https://github.com/cryptoquick/libbitcoinpqc) (full script integration in progress)
-* MerkleScript OP_CAT: BIP 347 at P2MR leaf `0xc0`
+* MerkleScript and MASS: P2MR leaf `0xc2` plus [libbitcoinpqc](https://github.com/cryptoquick/libbitcoinpqc) (full script integration in progress)
+* MerkleScript OP_CAT: BIP 347 at P2MR leaf `0xc2`
 * Drivechains: https://github.com/LayerTwo-Labs/bip300301_enforcer
 * RDPS: working title [bip-reduced-data-permanent.md](bip-reduced-data-permanent.md)
 * Configuration UI model: https://github.com/TABConf/bitcoinknobs
@@ -139,6 +141,6 @@ Feature-level reference implementations exist and will be integrated into a comm
 
 ## References
 
-Protocol Federalism (activation mechanism and generic `-pf*` knobs), MerkleScript (P2MR script semantics at leaf `0xc0`), MASS (signature suite), [bip-ctv-hash160.md](bip-ctv-hash160.md), [bip-reduced-data-permanent.md](bip-reduced-data-permanent.md), [bip-bitblend.md](bip-bitblend.md).
+Protocol Federalism (activation mechanism and generic `-pf*` knobs), MerkleScript (P2MR script semantics at leaf `0xc2`), MASS (signature suite), [bip-ctv-hash160.md](bip-ctv-hash160.md), [bip-reduced-data-permanent.md](bip-reduced-data-permanent.md), [bip-bitblend.md](bip-bitblend.md).
 BIP 8, BIP 54, BIP 300, BIP 301, BIP 347, BIP 348, BIP 360.
 [Bitcoin Knobs](https://github.com/TABConf/bitcoinknobs), [libbitcoinpqc](https://github.com/cryptoquick/libbitcoinpqc), [BitBlend 2106 paper](https://bitblend2106.github.io/bitcoin/BitBlend2106.pdf).

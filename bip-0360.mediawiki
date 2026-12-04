@@ -9,7 +9,7 @@
   Type: Specification
   Assigned: 2024-12-18
   License: BSD-3-Clause
-  Version: 0.12.4
+  Version: 0.12.5
   Requires: 340, 341, 342
 </pre>
 
@@ -224,7 +224,27 @@ A P2MR output is a native SegWit output (see [[bip-0141.mediawiki|BIP 141]]) wit
 
 Spending a P2MR output interprets the witness field (<code>txinwitness</code>) as specified in [[bip-merklescript.md|MerkleScript: SegWit version 2 spending rules]] (working title <code>bip-merklescript.md</code>). MerkleScript is the spend-spec home for the witness field.
 
-Until the PQ suite flag is active, leaf version <code>0xc0</code> execution remains [[bip-0342.mediawiki|BIP 342]] as this BIP already assigned.
+After the merkle-path check against ''q'' succeeds, the applicable script rules are:
+
+{| class="wikitable"
+|-
+! Condition
+! Applicable script rules
+|-
+| ''v'' = <code>0xc0</code>
+| [[bip-0342.mediawiki|BIP 342]] Tapscript
+|-
+| ''v'' = <code>0xc2</code>, after the PQ flag
+| MerkleScript
+|-
+| other even ''v''
+| Succeed after the merkle check
+|-
+| depth zero
+| Anyone-can-spend
+|}
+
+<code>0xc0</code> on P2MR remains BIP 342. MerkleScript is leaf <code>0xc2</code> on P2MR, not <code>0xc0</code>. Before the PQ flag, <code>0xc2</code> is an unknown even leaf and succeeds after the merkle check.
 
 Depth-zero anyone-can-spend after the commitment opens remains assigned here: if the leaf is at depth zero, script execution is skipped and validation automatically succeeds. MerkleScript restates that assigned fact in the spend spec.
 
@@ -386,6 +406,7 @@ A script tree output type, similar to Pay-to-Taproot (P2TR), but with the quantu
 
 To help implementers understand updates to this BIP, we keep a list of substantial changes.
 
+* __0.12.5__  (2026-12-03) - Leaf <code>0xc0</code> remains [[bip-0342.mediawiki|BIP 342]] Tapscript on P2MR. MerkleScript is leaf <code>0xc2</code>.
 * __0.12.4__  (2026-12-03) - Design, figure, and size tables name the witness field as specified in MerkleScript. This BIP specifies the witness program. Common signature message points at MerkleScript.
 * __0.12.3__  (2026-12-03) - Script Validation of the witness field is specified in MerkleScript. This BIP specifies the witness program.
 * __0.12.2__  (2026-12-03) - In SegWit v2 spending-rule prose, name the object a leaf. The tagged-hash tag remains TapLeaf.

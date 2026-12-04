@@ -12,9 +12,9 @@
 
 ## Abstract
 
-This document specifies MerkleScript: SegWit version 2 spending rules. BIP 360 defines Pay-to-Merkle-Root outputs as SegWit version 2. Assigned script-path execution at leaf 0xc0 is Tapscript (BIP 342). MerkleScript is that same leaf on P2MR, with MASS overloading of the CHECKSIG-family opcodes. The QuBit PQ flag enables that overloading plus the initial MASS algorithms. Depth-zero P2MR trees stay anyone-can-spend as assigned in BIP 360. MerkleScript OP_CAT is a separate flag at that same leaf.
+This document specifies MerkleScript: SegWit version 2 spending rules. BIP 360 defines Pay-to-Merkle-Root outputs as SegWit version 2. Assigned script-path execution at leaf 0xc0 is Tapscript (BIP 342), on P2TR and on P2MR. MerkleScript is leaf version 0xc2 on P2MR, with MASS CHECKSIG-family opcodes. The QuBit PQ flag enables that leaf version plus the initial MASS algorithms. Depth-zero P2MR trees stay anyone-can-spend as assigned in BIP 360. MerkleScript OP_CAT is a separate flag at leaf 0xc2.
 
-MerkleScript is therefore BIP 342 at leaf version 0xc0 on P2MR: the same opcode numbers as Tapscript, with different CHECKSIG-family behavior than P2TR. It defines the witness field for a SegWit version 2 spend, that overloading, the classical and post-quantum opcode subsets, the explicit CompactSize type prefix, reconstruction of MASS encodings from 32-byte pushes, the BIP 342 common signature message, and the separate OP_CAT flag.
+MerkleScript is BIP 342 opcode numbers at leaf `0xc2` on P2MR, with different CHECKSIG-family behavior than Tapscript leaf `0xc0`. It defines the witness field for a SegWit version 2 spend, that CHECKSIG-family overloading at `0xc2`, the classical and post-quantum opcode subsets, the explicit CompactSize type prefix, reconstruction of MASS encodings from 32-byte pushes, the BIP 342 common signature message, and the separate OP_CAT flag at leaf `0xc2`. The P2MR control byte for MerkleScript is `0xc3` (leaf version `0xc2` with parity bit 1).
 
 ## Copyright
 
@@ -22,11 +22,11 @@ This BIP is licensed under the BSD 3-clause license.
 
 ## Motivation
 
-BIP 360 defines the P2MR output: the witness program (`OP_2` plus a 32-byte merkle root), the address format, and how leaves hash to that root. This document specifies the witness field (`txinwitness`) when spending that program, then the P2MR-side overloading of leaf 0xc0 so Multi Algorithm Signature Scheme (MASS) primitives can be checked without a new leaf version. Assigned BIP 360 executes a leaf with version 0xc0 under BIP 342 Tapscript rules until the QuBit PQ suite flag is active, and skips script execution entirely at depth zero.
+BIP 360 defines the P2MR output: the witness program (`OP_2` plus a 32-byte merkle root), the address format, and how leaves hash to that root. This document specifies the witness field (`txinwitness`) when spending that program, then MerkleScript execution at leaf `0xc2` so Multi Algorithm Signature Scheme (MASS) primitives can be checked. Assigned BIP 360 executes a leaf with version `0xc0` under BIP 342 Tapscript rules on P2TR and on P2MR, and skips script execution entirely at depth zero. Leaf `0xc2` is unknown until the QuBit PQ suite flag is active.
 
-Tapscript on P2TR is left unchanged. Overloading the existing CHECKSIG-family opcode numbers on P2MR avoids a second leaf-version ecosystem while still letting P2TR keep BIP 342 size dispatch, disabled `OP_CHECKMULTISIG`, and OP_SUCCESS upgrade behavior.
+Tapscript leaf `0xc0` on P2TR and on P2MR is left unchanged. [BIP 341](bip-0341.mediawiki) recommends even leaf version values starting `0xc0`, `0xc2`, ... `0xfe`. Tapscript occupies `0xc0`. MerkleScript uses the next recommended even value, `0xc2`. P2MR control blocks keep parity bit 1, so the MerkleScript control byte is `0xc3`. P2TR and P2MR leaf `0xc0` keep BIP 342 size dispatch, disabled `OP_CHECKMULTISIG`, and OP_SUCCESS upgrade behavior.
 
-Post-quantum public keys and signatures are larger than the historical 520-byte stack-element limit can hold in one push, and the Reduced Data Permanent Soft Fork (RDPS) caps pushes at 32 bytes. MerkleScript reconstructs MASS encodings by concatenating consecutive pushes rather than inventing new opcodes per scheme. `OP_CAT` remains a separate flag (Federalism/QuBit bit 7), independently configurable like every other inventory bit, and does not turn on CAT for P2TR.
+Post-quantum public keys and signatures are larger than the historical 520-byte stack-element limit can hold in one push, and the Reduced Data Permanent Soft Fork (RDPS) caps pushes at 32 bytes. MerkleScript reconstructs MASS encodings by concatenating consecutive pushes rather than inventing new opcodes per scheme. `OP_CAT` remains a separate flag (Federalism/QuBit bit 7) at leaf `0xc2`, independently configurable like every other inventory bit, and does not turn on CAT for P2TR or for P2MR leaf `0xc0`.
 
 ## Relation to other BIPs
 
@@ -34,8 +34,8 @@ Post-quantum public keys and signatures are larger than the historical 520-byte 
 |-----|-------|----------|
 | [141](bip-0141.mediawiki) | Segregated Witness (Consensus layer) | SegWit version and witness field. P2MR is version 2. |
 | [341](bip-0341.mediawiki) | Taproot: SegWit version 1 spending rules | Version-1 analogue. This document is the version-2 spend spec. |
-| [342](bip-0342.mediawiki) | Validation of Taproot Scripts | Opcode baseline at leaf `0xc0`. This document overloads CHECKSIG-family behavior on P2MR. |
-| [347](bip-0347.mediawiki) | OP_CAT in Tapscript | Same opcode `0x7e`. This document's CAT flag is P2MR-only and independently configurable. BIP 347 is a citation, not a Requires dependency. |
+| [342](bip-0342.mediawiki) | Validation of Taproot Scripts | Opcode baseline. Leaf `0xc0` remains Tapscript on P2TR and on P2MR. This document overloads CHECKSIG-family behavior at leaf `0xc2` on P2MR. |
+| [347](bip-0347.mediawiki) | OP_CAT in Tapscript | Same opcode `0x7e`. This document's CAT flag is P2MR-only at leaf `0xc2` and independently configurable. BIP 347 is a citation, not a Requires dependency. |
 | [348](bip-0348.md) | CHECKSIGFROMSTACK | One of the six classical signature-checking opcodes this document names. |
 | [360](bip-0360.mediawiki) | Pay-to-Merkle-Root (P2MR) | Witness program and merkle-root construction. This document interprets the witness field when spending that program. |
 | [449](bip-0449.md) | OP_TWEAKADD | secp-only. Not overloaded for PQ. |
@@ -77,35 +77,42 @@ The steps above follow the script path spend logic from BIP 341 with the followi
 * The control block is `1 + 32*m` bytes, instead of `33 + 32*m` bytes: parity bit 1 and no internal key.
 * If the leaf script is at depth zero (*m = 0*), script execution is skipped and validation automatically succeeds.
 
-If *m >= 1* and the leaf version is `0xc0`, execute the leaf script on that initial stack. Assigned BIP 360 still says leaf `0xc0` is Tapscript until the PQ suite flag is active; MerkleScript is those spends once that flag is active, as specified below. Unknown non-`0xc0` leaves stay the BIP 360 future-soft-fork success path: after the Merkle commitment is checked, script execution of those leaves must succeed.
+If *m >= 1* and the leaf version is `0xc0`, execute the leaf script as BIP 342 Tapscript. Leaf `0xc0` on P2MR and on P2TR remains BIP 342; this document does not overload `0xc0`.
+If *m >= 1* and the leaf version is `0xc2` and the QuBit PQ suite flag is active, execute the leaf script as MerkleScript as specified below. The P2MR control byte for that leaf is `0xc3` (leaf version `0xc2` with parity bit 1).
+If *m >= 1* and the leaf version is `0xc2` and the QuBit PQ suite flag is inactive, the leaf is unknown: after the Merkle commitment is checked, script execution of that leaf must succeed.
+Unknown even leaves other than `0xc0` and (after the PQ flag) `0xc2` stay the BIP 360 future-soft-fork success path: after the Merkle commitment is checked, script execution of those leaves must succeed.
 
 ### Applicability
 
-The leaf-`0xc0` execution rules below apply only to a SegWit spend whose `scriptPubKey` is a P2MR witness program as defined in [BIP 360](bip-0360.mediawiki) (SegWit version 2, 32-byte witness program) and whose witness field contains a valid control block that selects a leaf of version `0xc0` at Merkle depth `m >= 1`.
+The MerkleScript execution rules below apply only to a SegWit spend whose `scriptPubKey` is a P2MR witness program as defined in [BIP 360](bip-0360.mediawiki) (SegWit version 2, 32-byte witness program), whose witness field contains a valid control block that selects a leaf of version `0xc2` at Merkle depth `m >= 1`, and whose QuBit PQ suite flag is active. The control byte for that leaf is `0xc3` (parity bit 1).
 
 They do not apply to:
 
-* P2TR (SegWit version 1) spends, including Tapscript leaf 0xc0.
-* P2MR leaves whose version is not 0xc0.
+* P2TR (SegWit version 1) spends, including Tapscript leaf `0xc0`.
+* P2MR leaf `0xc0`, which remains BIP 342 Tapscript.
+* P2MR leaves whose version is not `0xc2`.
 * P2MR trees of depth zero (`m = 0`).
+* P2MR leaf `0xc2` before the PQ suite flag is active (unknown leaf; succeed after the merkle check).
 
 ### Leaf version
 
-The MerkleScript leaf version is `0xc0` (decimal 192). This is the same even leaf version BIP 342 uses for Tapscript. Bindings vector `p2mr_single_leaf_script_tree` uses `leafVersion: 192`. `P2MR_LEAF_VERSION` in bitcoin-p2mr-pqc is `0xc0`.
+The MerkleScript leaf version is `0xc2`. [BIP 341](bip-0341.mediawiki) recommends even leaf version values starting `0xc0`, `0xc2`, ... `0xfe`. Tapscript (BIP 342) occupies `0xc0`. MerkleScript uses the next recommended even value, `0xc2`. P2MR control blocks keep parity bit 1, so the MerkleScript control byte is `0xc3`.
 
-On P2TR, leaf `0xc0` remains Tapscript. On P2MR, leaf `0xc0` is Tapscript as assigned in BIP 360 until the QuBit PQ suite flag is active, and MerkleScript (this document) once that flag is active.
+Leaf `0xc0` on P2TR and on P2MR remains BIP 342 Tapscript. This document does not overload `0xc0`. Bindings vector `p2mr_single_leaf_script_tree` `leafVersion: 192` and `P2MR_LEAF_VERSION` in bitcoin-p2mr-pqc remain `0xc0` until a later bindings land outside this tree.
 
-Unknown non-`0xc0` leaves on P2MR stay the BIP 360 future-soft-fork success path: after the Merkle commitment is checked, script execution of those leaves must succeed.
+When the QuBit PQ suite flag is inactive, leaf `0xc2` is an unknown leaf: after the Merkle commitment is checked, script execution of that leaf must succeed. When that flag is active, leaf `0xc2` at `m >= 1` is MerkleScript as specified below.
+
+Unknown even leaves other than `0xc0` and (after the PQ flag) `0xc2` stay the BIP 360 future-soft-fork success path: after the Merkle commitment is checked, script execution of those leaves must succeed.
 
 ### Depth zero
 
 The witness field rules above succeed immediately when *m = 0* after the commitment opens. Assigned BIP 360, changelog 0.12.0 (2026-06-18), from [bitcoin/bips#2198](https://github.com/bitcoin/bips/pull/2198), records that depth-zero P2MR script trees are anyone-can-spend: if the leaf script is at depth zero, script execution is skipped and validation automatically succeeds.
 
-MerkleScript overloading therefore does not run at depth zero. MASS leaves need depth at least 1.
+MerkleScript therefore does not run at depth zero. MASS leaves need depth at least 1.
 
 ### Relation to BIP 342
 
-When the QuBit PQ suite flag is active, a P2MR leaf `0xc0` is executed as BIP 342 Tapscript with the modifications in this document. Opcode numbers are not remapped. Overloading means the same opcode number has different behavior on P2MR than on P2TR.
+When the QuBit PQ suite flag is active, a P2MR leaf `0xc2` is executed as BIP 342 Tapscript with the modifications in this document. Opcode numbers are not remapped. Overloading means the same opcode number has different behavior at MerkleScript leaf `0xc2` on P2MR than at Tapscript leaf `0xc0` on P2TR or on P2MR.
 
 Unmodified BIP 342 rules that still apply include MINIMALIF, the tapscript sigops budget for executed signature opcodes with a non-empty signature, the 1000 combined stack and altstack element limit, and `OP_CODESEPARATOR` handling in the BIP 342 common signature message, except where RDPS or MASS reconstruction below replaces a size limit.
 
@@ -152,7 +159,7 @@ After the signature payload for an opcode is reconstructed as specified below, t
 
 Dispatch is by that CompactSize type, not by the length of the public key or signature. The MASS document lists the type integers. Hybrid means enough public-key and signature pairs are present for the bits set in that type integer. There is no separate hybrid type.
 
-Tapscript is unchanged: P2TR leaf `0xc0` still uses BIP 342 size dispatch and does not require a CompactSize type prefix.
+Tapscript is unchanged: leaf `0xc0` on P2TR and on P2MR still uses BIP 342 size dispatch and does not require a CompactSize type prefix.
 
 A CompactSize type integer that is not a MASS type defined at activation is an unknown type. Signature verification for an unknown type succeeds without checking a cryptographic signature, matching BIP 342 unknown public key types, so later MASS types can be added by soft fork. An empty signature is still the BIP 342 empty-signature path (CHECKSIG pushes 0; CHECKSIGVERIFY fails).
 
@@ -191,11 +198,11 @@ If concatenation runs out of stack items before the selected type's length is re
 
 Federalism/QuBit bit 7 is MerkleScript OP_CAT. Every inventory bit (0-7) is independently configurable (TA/CA/AR). Mixed configurations are permitted. One example: a node can accept P2MR MASS spends without concatenation, or enable CAT without the rest of the PQ suite. Each feature has its own BIP 8 version bit, its own TA/CA/AR, and its own config bits.
 
-When bit 7 is active, opcode `0x7e` (BIP 347 / `OP_SUCCESS126`) becomes `OP_CAT` at leaf `0xc0` on P2MR. Semantics match [BIP 347](bip-0347.mediawiki): pop the top two stack values, push their concatenation in stack order, and fail if fewer than two values are on the stack or if the concatenated value would exceed 520 bytes.
+When bit 7 is active, opcode `0x7e` (BIP 347 / `OP_SUCCESS126`) becomes `OP_CAT` at leaf `0xc2` on P2MR. Semantics match [BIP 347](bip-0347.mediawiki): pop the top two stack values, push their concatenation in stack order, and fail if fewer than two values are on the stack or if the concatenated value would exceed 520 bytes.
 
-This flag does not turn on CAT for P2TR. P2TR `0x7e` remains BIP 342 `OP_SUCCESS126` unless a separate Tapscript CAT deployment (BIP 347 itself) is active.
+This flag does not turn on CAT for P2TR or for P2MR leaf `0xc0`. P2TR `0x7e` remains BIP 342 `OP_SUCCESS126` unless a separate Tapscript CAT deployment (BIP 347 itself) is active. Leaf `0xc0` on P2MR does not gain CAT from this flag.
 
-When bit 7 is inactive, `0x7e` stays BIP 342 `OP_SUCCESS` on P2MR leaf `0xc0`, except that RDPS makes `OP_SUCCESS` illegal even unexecuted if RDPS is also active. In that inactive-CAT plus active-RDPS combination, a P2MR MerkleScript that contains `0x7e` anywhere is invalid even if that opcode is in an unexecuted branch. When bit 7 and RDPS are both active, `0x7e` is `OP_CAT` and is therefore not an `OP_SUCCESS`.
+When bit 7 is inactive, `0x7e` stays BIP 342 `OP_SUCCESS` on P2MR leaf `0xc2`, except that RDPS makes `OP_SUCCESS` illegal even unexecuted if RDPS is also active. In that inactive-CAT plus active-RDPS combination, a P2MR MerkleScript that contains `0x7e` anywhere is invalid even if that opcode is in an unexecuted branch. When bit 7 and RDPS are both active, `0x7e` is `OP_CAT` and is therefore not an `OP_SUCCESS`.
 
 ### Resource limits
 
@@ -211,17 +218,17 @@ For secp256k1 Schnorr types, the signature message is that BIP 342 extension of 
 
 ## Rationale
 
-Separating P2MR output structure (BIP 360: the witness program) from spending rules (this document: the witness field, then leaf `0xc0` execution) mirrors the BIP 341 / BIP 342 split. Reusing leaf `0xc0` rather than minting a new leaf version lets wallets keep one leaf-version code path. The behavior change is gated on the output type (P2MR versus P2TR) and on the PQ suite flag, not on a second version byte.
+Separating P2MR output structure (BIP 360: the witness program) from spending rules (this document: the witness field, then leaf `0xc2` execution) mirrors the BIP 341 / BIP 342 split. [BIP 341](bip-0341.mediawiki) recommends even leaf versions `0xc0`, `0xc2`, ... `0xfe`. Tapscript occupies `0xc0` on P2TR and on P2MR. MerkleScript uses `0xc2` on P2MR only, so a mixed tree can contain both script types. The PQ suite flag enables `0xc2` as MerkleScript. Before that flag, `0xc2` is an unknown leaf and succeeds after the merkle check, so a pre-activation `0xc2` leaf is anyone-can-spend once the commitment opens.
 
-Overloading CHECKSIG-family opcodes is the same opcode number used differently on P2MR than on P2TR. Re-enabling `OP_CHECKMULTISIG` and `OP_CHECKMULTISIGVERIFY` for classical MerkleScript is P2MR-only. BIP 342 disabled those opcodes in Tapscript because they are incompatible with batch verification. P2TR nodes that never enforce MerkleScript keep that disablement. PQ schemes skip MULTISIG and `OP_CHECKSIGADD` because those constructions assume small, linearly combinable elliptic-curve results that ML-DSA and SLH-DSA do not provide.
+Overloading CHECKSIG-family opcodes is the same opcode number used differently at MerkleScript leaf `0xc2` on P2MR than at Tapscript leaf `0xc0` on P2TR or on P2MR. Re-enabling `OP_CHECKMULTISIG` and `OP_CHECKMULTISIGVERIFY` for classical MerkleScript is P2MR-only. BIP 342 disabled those opcodes in Tapscript because they are incompatible with batch verification. P2TR nodes that never enforce MerkleScript keep that disablement. PQ schemes skip MULTISIG and `OP_CHECKSIGADD` because those constructions assume small, linearly combinable elliptic-curve results that ML-DSA and SLH-DSA do not provide.
 
-BIP 342 dispatches on public-key length so a 32-byte key is Schnorr and any other length is a soft-fork hook. MASS types include 32-byte public keys that are not secp256k1 (SLH-DSA-SHA2-128s is 32 bytes; secp160k1 is 20). Implicit size dispatch cannot tell those apart. An explicit CompactSize type prefix removes that collision. Tapscript keeps size dispatch so P2TR is unchanged.
+BIP 342 dispatches on public-key length so a 32-byte key is Schnorr and any other length is a soft-fork hook. MASS types include 32-byte public keys that are not secp256k1 (SLH-DSA-SHA2-128s is 32 bytes; secp160k1 is 20). Implicit size dispatch cannot tell those apart. An explicit CompactSize type prefix removes that collision. Tapscript keeps size dispatch so leaf `0xc0` on P2TR and on P2MR is unchanged.
 
 RDPS rule 6 bans `OP_SUCCESS` even when unexecuted. That closes the BIP 342 upgrade path while RDPS is active, including opcode `0x7e`, unless the MerkleScript OP_CAT flag is also active. The interesting combinations are:
 
 * CAT inactive, RDPS inactive: `0x7e` is `OP_SUCCESS126` as in BIP 342.
 * CAT inactive, RDPS active: `0x7e` is illegal even unexecuted.
-* CAT active, RDPS inactive or active: `0x7e` is `OP_CAT` at P2MR leaf `0xc0` only.
+* CAT active, RDPS inactive or active: `0x7e` is `OP_CAT` at P2MR leaf `0xc2` only.
 
 CAT is bit 7, not part of the PQ suite flag, so a node can accept P2MR MASS spends without enabling concatenation, and can enable concatenation without enabling PQ types.
 
@@ -233,19 +240,19 @@ Depth-zero P2MR trees are anyone-can-spend after the commitment opens, as specif
 
 ## Backward Compatibility
 
-Non-upgraded nodes treat SegWit version 2 witness programs as anyone-can-spend and generally will not relay them. Upgraded nodes that have not activated the PQ suite flag execute P2MR leaf `0xc0` as assigned BIP 360 / BIP 342 Tapscript.
+Non-upgraded nodes treat SegWit version 2 witness programs as anyone-can-spend and generally will not relay them. Upgraded nodes that have not activated the PQ suite flag execute P2MR leaf `0xc0` as BIP 342 Tapscript and treat leaf `0xc2` as an unknown leaf that succeeds after the merkle check.
 
-P2TR Tapscript is unchanged: leaf `0xc0` on SegWit version 1 still uses BIP 342, including disabled `OP_CHECKMULTISIG`, implicit 32-byte key dispatch, and `OP_SUCCESS126` at `0x7e` unless BIP 347 is separately active.
+P2TR Tapscript is unchanged: leaf `0xc0` on SegWit version 1 still uses BIP 342, including disabled `OP_CHECKMULTISIG`, implicit 32-byte key dispatch, and `OP_SUCCESS126` at `0x7e` unless BIP 347 is separately active. P2MR leaf `0xc0` is the same BIP 342 Tapscript.
 
 Re-enabling `OP_CHECKMULTISIG` on P2MR does not re-enable it on P2TR.
 
-MerkleScript OP_CAT does not redefine `0x7e` on P2TR.
+MerkleScript OP_CAT does not redefine `0x7e` on P2TR or on P2MR leaf `0xc0`.
 
 Depth-zero P2MR anyone-can-spend behavior is already assigned in BIP 360 and is not altered here.
 
 ## Deployment
 
-The QuBit PQ suite flag (Federalism/QuBit bit 3) enables MerkleScript overloading and the initial MASS algorithms on P2MR leaf `0xc0`. MerkleScript OP_CAT is Federalism/QuBit bit 7, a separate BIP 8 version bit with its own TA/CA/AR and config bits. Exact `nVersion` bit numbers are the Protocol Federalism Open Question (lowest free bits after csv bit 0 and segwit bit 1).
+The QuBit PQ suite flag (Federalism/QuBit bit 3) enables MerkleScript at P2MR leaf `0xc2` and the initial MASS algorithms. MerkleScript OP_CAT is Federalism/QuBit bit 7, a separate BIP 8 version bit with its own TA/CA/AR and config bits, and applies at leaf `0xc2` only. Exact `nVersion` bit numbers are the Protocol Federalism Open Question (lowest free bits after csv bit 0 and segwit bit 1).
 
 ## Reference Implementation
 

@@ -32,7 +32,7 @@ The configuration surface is intended for both template-producing nodes (via get
 
 This BIP is Informational. Protocol Federalism is the activation mechanism. Consensus rules live in the feature BIPs. Implementations MUST NOT treat this document as a source of script, validation, or output-type rules.
 
-BIP 360 defines Pay-to-Merkle-Root outputs as SegWit version 2. Assigned script-path execution at leaf 0xc0 is Tapscript (BIP 342). MerkleScript is that same leaf on P2MR, with MASS overloading of the CHECKSIG-family opcodes. The QuBit PQ flag enables that overloading plus the initial MASS algorithms. Depth-zero P2MR trees stay anyone-can-spend as assigned in BIP 360. MerkleScript OP_CAT is a separate flag at that same leaf.
+BIP 360 defines Pay-to-Merkle-Root outputs as SegWit version 2. Assigned script-path execution at leaf 0xc0 is Tapscript (BIP 342), on P2TR and on P2MR. MerkleScript is leaf version 0xc2 on P2MR, with MASS CHECKSIG-family opcodes. The QuBit PQ flag enables that leaf version plus the initial MASS algorithms. Depth-zero P2MR trees stay anyone-can-spend as assigned in BIP 360. MerkleScript OP_CAT is a separate flag at leaf 0xc2.
 
 ### Signaling
 
@@ -83,22 +83,22 @@ Table order matches `-pf` / `-qubit` bits 0 through 7.
 | 0 | BIP 54 Consensus Cleanup | BIP 54 | Yes | Open | Yes |
 | 1 | CTV HASH160 / ExtraData | working title from [bitcoin/bips#1587](https://github.com/bitcoin/bips/pull/1587) | Yes | Open | Yes |
 | 2 | BIP 348 CSFS | BIP 348 | Yes | Open | Yes |
-| 3 | PQ Suite | BIP 360, MerkleScript, MASS | Yes | Yes | Yes |
+| 3 | PQ Suite | BIP 360, MerkleScript at leaf `0xc2`, MASS | Yes | Yes | Yes |
 | 4 | BitBlend | working title bip-bitblend.md | Yes | No | Yes |
 | 5 | BIPs 300/301 Drivechains | BIPs 300, 301 | Yes | Open | Yes |
 | 6 | RDPS | working title Reduced Data Permanent Soft Fork | Yes | Open | Yes |
-| 7 | MerkleScript OP_CAT | BIP 347 at P2MR leaf `0xc0` | Yes | Open | Yes |
+| 7 | MerkleScript OP_CAT | BIP 347 at P2MR leaf `0xc2` | Yes | Open | Yes |
 
 Notes per row:
 
 * Bit 0: Pure restriction. A canary is not proposed. Stakeholders may define one.
 * Bit 1: Working title from bitcoin/bips#1587. That draft is a separate BIP, an extension of CTV, not an amendment to assigned BIP 119. A canary is not proposed. Stakeholders may define one.
 * Bit 2: A canary is not proposed. Stakeholders may define one.
-* Bit 3: A single PQ flag activates P2MR together with the full MASS suite. Canary Activation is defined for this suite. The canary is the leaf commitment specified in MASS.
+* Bit 3: A single PQ flag activates P2MR together with MerkleScript at leaf `0xc2` and the full MASS suite. Canary Activation is defined for this suite. The canary is the leaf commitment specified in MASS.
 * Bit 4: Overflow is the event. No pre-activation canary. Consensus rules live in working title bip-bitblend.md. Cite the paper ([BitBlend 2106](https://bitblend2106.github.io/bitcoin/BitBlend2106.pdf)). A node that selects Activation Rejected for BitBlend behaves as a non-upgraded node and stops accepting blocks after the wrap. That is a different operator choice than AR for a restriction feature.
 * Bit 5: A canary is not proposed. Stakeholders may define one.
 * Bit 6: A canary is not proposed. Stakeholders may define one. Consensus rules live in the RDPS feature BIP.
-* Bit 7: MerkleScript OP_CAT. Opcode `0x7e` (BIP 347 / OP_SUCCESS126) becomes CAT at leaf `0xc0` on P2MR when this flag is active. This flag does not turn on CAT for P2TR. When the flag is inactive, `0x7e` stays BIP 342 OP_SUCCESS, except that RDPS makes OP_SUCCESS illegal even unexecuted if RDPS is active.
+* Bit 7: MerkleScript OP_CAT. Opcode `0x7e` (BIP 347 / OP_SUCCESS126) becomes CAT at leaf `0xc2` on P2MR when this flag is active. This flag does not turn on CAT for P2TR. When the flag is inactive, `0x7e` stays BIP 342 OP_SUCCESS, except that RDPS makes OP_SUCCESS illegal even unexecuted if RDPS is active.
 
 Every inventory bit (0-7) is independently configurable (TA/CA/AR). Each feature has its own BIP 8 version bit, its own TA/CA/AR, and its own config bits. Mixed configurations are permitted. Exact `nVersion` bit numbers stay an Open Question (lowest free after csv bit 0 and segwit bit 1).
 
@@ -116,11 +116,11 @@ Every valid combination of activated restriction features (TA, CA, and Soft AR) 
 
 ## Rationale
 
-Protocol Federalism is Informational because it is a deployment mechanism, not a consensus change. Script semantics, output types, and validation rules belong in the feature BIPs (BIP 54, the CTV HASH160 / ExtraData working title, BIP 348, BIP 360, MerkleScript, MASS, the BitBlend working title bip-bitblend.md, BIPs 300/301, RDPS, and BIP 347 at P2MR leaf `0xc0`). Keeping those rules out of this document lets the same knobs govern a later inventory without rewriting consensus text.
+Protocol Federalism is Informational because it is a deployment mechanism, not a consensus change. Script semantics, output types, and validation rules belong in the feature BIPs (BIP 54, the CTV HASH160 / ExtraData working title, BIP 348, BIP 360, MerkleScript, MASS, the BitBlend working title bip-bitblend.md, BIPs 300/301, RDPS, and BIP 347 at P2MR leaf `0xc2`). Keeping those rules out of this document lets the same knobs govern a later inventory without rewriting consensus text.
 
 The generic names `-pf`, `-pfAT`, and `-pfUR` exist so this mechanism can outlive the present QuBit inventory. QuBit may alias the same bitfields as `-qubit`, `-qubitAT`, and `-qubitUR`. Implementations that only ship QuBit can expose the alias. Implementations that reuse Protocol Federalism for a different set of features should keep the generic names. Bitcoin Knobs (<https://github.com/TABConf/bitcoinknobs>) is the UI model: operators should see why each bit exists, not only the integer value.
 
-Eight independent features need eight independent flags. Every inventory bit (0-7) is independently configurable (TA/CA/AR). Mixed configurations are permitted. The matrix currently occupying `-pf` bits 0-7 is the QuBit inventory, including MerkleScript OP_CAT as bit 7. CAT occupies its own inventory bit because enabling concatenation at leaf `0xc0` is not the same decision as enabling MASS algorithms and P2MR overloading. One example of the general rule: a node can accept P2MR MASS spends without concatenation, or enable CAT without the rest of the PQ suite. The PQ suite remains a single flag because those signature schemes share the P2MR output type and MerkleScript environment; activating those schemes independently would create unnecessary combinatorial complexity.
+Eight independent features need eight independent flags. Every inventory bit (0-7) is independently configurable (TA/CA/AR). Mixed configurations are permitted. The matrix currently occupying `-pf` bits 0-7 is the QuBit inventory, including MerkleScript OP_CAT as bit 7. CAT occupies its own inventory bit because enabling concatenation at leaf `0xc2` is not the same decision as enabling MASS algorithms and MerkleScript at that leaf. One example of the general rule: a node can accept P2MR MASS spends without concatenation, or enable CAT without the rest of the PQ suite. The PQ suite remains a single flag because those signature schemes share the P2MR output type and MerkleScript environment; activating those schemes independently would create unnecessary combinatorial complexity.
 
 Each feature has its own BIP 8 `nVersion` bit so signaling, lock-in, and failure are tallied independently. Config bits on `-pf` and `-pfUR` are a local UI and are not a substitute for those on-chain bits. Exact `nVersion` positions stay an Open Question so this draft does not collide with csv bit 0, segwit bit 1, or any later assignment.
 
@@ -148,7 +148,7 @@ None yet for the Protocol Federalism knobs themselves. Reference implementations
 * BitBlend: working title bip-bitblend.md. Paper: <https://bitblend2106.github.io/bitcoin/BitBlend2106.pdf>. No public node implementation located.
 * BIPs 300/301 Drivechains: drivechain-project/mainchain and the eCash (ECX) mainnet activation.
 * RDPS: working title Reduced Data Permanent Soft Fork. Earlier reduced-data work: Bitcoin Knots / dathonohm:uasf-modified-bip9 branch.
-* MerkleScript OP_CAT: BIP 347. This feature's flag applies CAT only at P2MR leaf `0xc0`.
+* MerkleScript OP_CAT: BIP 347. This feature's flag applies CAT only at P2MR leaf `0xc2`.
 
 Bitcoin Knobs (<https://github.com/TABConf/bitcoinknobs>) provides a model for the configuration UI.
 

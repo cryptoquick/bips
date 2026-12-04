@@ -14,7 +14,7 @@
 
 This BIP permanently limits the size of data fields at the consensus level. It is a standing restriction, not a one-year temporary fork. The seven spend and output rules below are adapted from [BIP 110](bip-0110.mediawiki) (Reduced Data Temporary Softfork, Status: Closed), with tighter push limits, no OP_RETURN exception, no BIP16 redeemScript exception, Pay-to-Merkle-Root on the defined-versions list, and no expiry. An eighth rule, not grandfathered, caps a transaction at two inputs that spend using legacy sigops accounting.
 
-BIP 360 defines Pay-to-Merkle-Root outputs as SegWit version 2. Assigned script-path execution at leaf 0xc0 is Tapscript (BIP 342). MerkleScript is that same leaf on P2MR, with MASS overloading of the CHECKSIG-family opcodes. The QuBit PQ flag enables that overloading plus the initial MASS algorithms. Depth-zero P2MR trees stay anyone-can-spend as assigned in BIP 360. MerkleScript OP_CAT is a separate flag at that same leaf.
+BIP 360 defines Pay-to-Merkle-Root outputs as SegWit version 2. Assigned script-path execution at leaf 0xc0 is Tapscript (BIP 342), on P2TR and on P2MR. MerkleScript is leaf version 0xc2 on P2MR, with MASS CHECKSIG-family opcodes. The QuBit PQ flag enables that leaf version plus the initial MASS algorithms. Depth-zero P2MR trees stay anyone-can-spend as assigned in BIP 360. MerkleScript OP_CAT is a separate flag at leaf 0xc2.
 
 Once editors assign a number, this document is intended as the successor of BIP 110's reduced-data rules. BIP 110's Proposed-Replacement header should then list that number. This draft does not invent a BIP number.
 
@@ -32,7 +32,7 @@ The rules here are stricter than BIP 110 where BIP 110 left holes that a permane
 * A 256-byte push is large enough for compressed images and far larger than a 32-byte commitment. MASS public keys and signatures reconstruct by concatenating 32-byte pushes, so the consensus cap and the MerkleScript reconstruction rule are the same number.
 * Exempting the BIP16 redeemScript push leaves a large contiguous payload in scriptSig. A permanent rule does not keep that exemption.
 
-P2MR (SegWit version 2) and MerkleScript at leaf `0xc0` are defined spending paths. Without listing them, rule 3 would make those outputs unspendable after activation. QuBit is the name for P2MR SegWit v2 plus MASS spending rules plus [libbitcoinpqc](https://github.com/cryptoquick/libbitcoinpqc).
+P2MR (SegWit version 2), Tapscript at leaf `0xc0`, and MerkleScript at leaf `0xc2` are defined spending paths. Without listing them, rule 3 would make those outputs unspendable after activation. QuBit is the name for P2MR SegWit v2 plus MASS spending rules plus [libbitcoinpqc](https://github.com/cryptoquick/libbitcoinpqc).
 
 Legacy inputs still use pre-segwit sigops accounting. A single transaction that spends many such inputs can approach pathological validation cost even after BIP 54's per-transaction sigops cap. The anti-PBA rule limits that shape: at most two legacy-sigops inputs per transaction. Remaining spends are later transactions, mined in the same block or in later blocks.
 
@@ -90,7 +90,7 @@ When RDPS is active, each of those pushes is at most 32 bytes. A 7856-byte SLH-D
 
 ### OP_CAT results
 
-Rule 2 applies to OP_PUSHDATA* payloads and script argument witness items. It does not apply to the value produced by `OP_CAT`. When the MerkleScript OP_CAT flag (Federalism/QuBit bit 7) is active, opcode `0x7e` at P2MR leaf `0xc0` is `OP_CAT` as in [BIP 347](bip-0347.mediawiki): concatenation fails if it would exceed 520 bytes. That 520-byte BIP 347 limit is the CAT-result limit while both flags are active.
+Rule 2 applies to OP_PUSHDATA* payloads and script argument witness items. It does not apply to the value produced by `OP_CAT`. When the MerkleScript OP_CAT flag (Federalism/QuBit bit 7) is active, opcode `0x7e` at P2MR leaf `0xc2` is `OP_CAT` as in [BIP 347](bip-0347.mediawiki): concatenation fails if it would exceed 520 bytes. That 520-byte BIP 347 limit is the CAT-result limit while both flags are active.
 
 When bit 7 is inactive and RDPS is active, `0x7e` remains BIP 342 `OP_SUCCESS126` and is therefore illegal even unexecuted (rule 6). When bit 7 and RDPS are both active, `0x7e` is `OP_CAT` and is not an `OP_SUCCESS`. Other `OP_SUCCESS*` opcodes remain illegal even unexecuted. MerkleScript OP_CAT does not redefine `0x7e` on P2TR. On P2TR, `0x7e` stays `OP_SUCCESS126` unless a separate Tapscript CAT deployment is active, and rule 6 still applies.
 
@@ -101,7 +101,7 @@ For the purposes of rule 3, these are the witness versions and leaf versions tha
 * Witness v0 with a 20-byte program (P2WPKH) or a 32-byte program (P2WSH), as defined in [BIP 141](bip-0141.mediawiki). Other v0 program lengths are already invalid under BIP 141 itself.
 * Witness v1 with a 32-byte program (Taproot/P2TR), as defined in [BIP 341](bip-0341.mediawiki). In a script path spend, the only defined leaf version is `0xc0` (Tapscript), as defined in [BIP 342](bip-0342.mediawiki).
 * Witness v1 with the 2-byte program `0x4e73` (P2A, as defined in [BIP 433](bip-0433.mediawiki)), and only when spent with an empty witness stack.
-* Witness v2 with a 32-byte program (P2MR), as defined in [BIP 360](bip-0360.mediawiki). In a script path spend, the only defined leaf version is `0xc0`. English in this SegWit v2 context is "leaf", not a Taproot-only name. Depth-zero P2MR trees stay anyone-can-spend as assigned in BIP 360 after the commitment opens. MerkleScript overloading of leaf `0xc0` does not run at depth zero.
+* Witness v2 with a 32-byte program (P2MR), as defined in [BIP 360](bip-0360.mediawiki). In a script path spend, the defined leaf versions are `0xc0` (Tapscript, as defined in [BIP 342](bip-0342.mediawiki)) and `0xc2` (MerkleScript). English in this SegWit v2 context is "leaf", not a Taproot-only name. Depth-zero P2MR trees stay anyone-can-spend as assigned in BIP 360 after the commitment opens. MerkleScript at leaf `0xc2` does not run at depth zero.
 
 Creating an output with any other witness version or leaf version remains valid. Spending it is invalid unless that version is added by a later soft fork that also amends this list.
 
@@ -116,7 +116,7 @@ Depth-zero P2MR (`m = 0`) has a 1-byte control block and is under this cap.
 
 ### Applicability of rules 6 and 7
 
-Rules 6 and 7 apply to Tapscript at P2TR leaf `0xc0` and to MerkleScript at P2MR leaf `0xc0` (Merkle depth `m >= 1`). They do not apply to BIP 141 witness scripts or to legacy/P2SH scripts. Depth-zero P2MR skips script execution as assigned in BIP 360, so those two rules do not run at depth zero.
+Rules 6 and 7 apply to Tapscript at P2TR leaf `0xc0`, to Tapscript at P2MR leaf `0xc0`, and to MerkleScript at P2MR leaf `0xc2` (Merkle depth `m >= 1`). They do not apply to BIP 141 witness scripts or to legacy/P2SH scripts. Depth-zero P2MR skips script execution as assigned in BIP 360, so those two rules do not run at depth zero.
 
 ## Rationale
 
@@ -124,7 +124,7 @@ Rules 6 and 7 apply to Tapscript at P2TR leaf `0xc0` and to MerkleScript at P2MR
 
 BIP 110 used a one-year `active_duration` so that blunt limits could expire while a longer-term design was written. That expiry is the problem this document refuses. Data storage that is invalid for a year and valid the next year is still a supported use case with a calendar. BIP 110 is Closed following a chain split with stalled mining. A permanent reduced-data rule does not restore those vectors by timeout.
 
-Upgrade hooks (undefined witness versions, annex, `OP_SUCCESS*`) stay closed while RDPS is active. Because this deployment does not expire, later upgrades that need those hooks must activate as explicit exceptions (as MerkleScript OP_CAT does for `0x7e` at P2MR leaf `0xc0`) or must replace this BIP. That is stricter than BIP 110, which treated the closed hooks as a one-year pause. It is the cost of not re-opening unlimited witness data.
+Upgrade hooks (undefined witness versions, annex, `OP_SUCCESS*`) stay closed while RDPS is active. Because this deployment does not expire, later upgrades that need those hooks must activate as explicit exceptions (as MerkleScript OP_CAT does for `0x7e` at P2MR leaf `0xc2`) or must replace this BIP. That is stricter than BIP 110, which treated the closed hooks as a one-year pause. It is the cost of not re-opening unlimited witness data.
 
 ### Why 34-byte scriptPubKeys, and why no OP_RETURN exception
 
@@ -144,7 +144,7 @@ Witness scripts, Tapscripts, and MerkleScripts stay exempt from rule 2 because t
 
 Undefined versions currently accept any witness, which is an unbounded data field. Creating those outputs stays valid so a later soft fork can assign them without a migration of already-sent coins. Spending them stays invalid until this list is amended. Rule 3 uses English "leaf" for SegWit v2 (P2MR) and for the P2TR script-path version byte. The tagged-hash tag in BIP 360 remains `TapLeaf`. This document does not rename that tag.
 
-Witness v2 P2MR with leaf `0xc0` is on the defined list so QuBit/MerkleScript/MASS spends are not classified as undefined. Depth-zero P2MR remains the assigned anyone-can-spend path. Unknown non-`0xc0` leaves on P2MR are undefined for rule 3 while RDPS is active, which closes the BIP 360 future-leaf success path the same way rule 6 closes `OP_SUCCESS*`.
+Witness v2 P2MR leaves `0xc0` (Tapscript) and `0xc2` (MerkleScript) are on the defined list so those spends, including QuBit/MASS at `0xc2`, are not classified as undefined. Depth-zero P2MR remains the assigned anyone-can-spend path. Unknown leaves other than `0xc0` and `0xc2` on P2MR are undefined for rule 3 while RDPS is active, which closes the BIP 360 future-leaf success path the same way rule 6 closes `OP_SUCCESS*`.
 
 ### Why the annex is invalid
 
@@ -162,7 +162,7 @@ Opcode `0x7e` is BIP 342 `OP_SUCCESS126` and BIP 347 `OP_CAT`. The interesting c
 
 * CAT inactive, RDPS inactive: `0x7e` is `OP_SUCCESS126` as in BIP 342.
 * CAT inactive, RDPS active: `0x7e` is illegal even unexecuted.
-* CAT active, RDPS inactive or active: `0x7e` is `OP_CAT` at P2MR leaf `0xc0` only.
+* CAT active, RDPS inactive or active: `0x7e` is `OP_CAT` at P2MR leaf `0xc2` only.
 
 CAT is Federalism/QuBit bit 7, not part of the PQ suite flag (bit 3). An operator can accept P2MR MASS spends without enabling concatenation, and can enable concatenation without enabling PQ types. CAT results are not rule-2 pushes. BIP 347's 520-byte concatenation limit applies. Operators who do not want 520-byte assembled stack values keep bit 7 off. That is the data-reduction control; it is not smuggled into rule 2.
 
@@ -201,7 +201,7 @@ This is a soft fork. Non-upgraded nodes accept blocks that follow these rules. T
 
 P2TR Tapscript is unchanged except for the restrictions in the seven rules: leaf `0xc0` on witness version 1 still uses BIP 342, including disabled `OP_CHECKMULTISIG`, implicit 32-byte key dispatch, and `OP_SUCCESS126` at `0x7e` unless BIP 347 is separately active. MerkleScript OP_CAT does not redefine `0x7e` on P2TR.
 
-P2MR spends at leaf `0xc0` remain valid defined spends. Depth-zero P2MR anyone-can-spend behavior is already assigned in BIP 360 and is not altered here.
+P2MR Tapscript spends at leaf `0xc0` and MerkleScript spends at leaf `0xc2` remain valid defined spends. Depth-zero P2MR anyone-can-spend behavior is already assigned in BIP 360 and is not altered here.
 
 New outputs with scriptPubKeys larger than 34 bytes, including typical 83-byte OP_RETURN, are invalid. Wallets and protocols that still emit those outputs must stop.
 
@@ -240,4 +240,4 @@ None yet for these permanent rules. Earlier reduced-data work for the temporary 
 
 ## Credits
 
-The seven-rule structure, UTXO grandfathering, defined-versions list, and much of the data-storage motivation are adapted from BIP 110 by Dathon Ohm, with original draft and advice from Luke-Jr. Permanent deployment, the 32-byte cap, removal of the OP_RETURN and redeemScript exceptions, witness v2 P2MR leaf `0xc0`, English "leaf" in SegWit v2, MerkleScript/`OP_CAT` interaction, and the anti-PBA rule are this document.
+The seven-rule structure, UTXO grandfathering, defined-versions list, and much of the data-storage motivation are adapted from BIP 110 by Dathon Ohm, with original draft and advice from Luke-Jr. Permanent deployment, the 32-byte cap, removal of the OP_RETURN and redeemScript exceptions, witness v2 P2MR leaves `0xc0` (Tapscript) and `0xc2` (MerkleScript), English "leaf" in SegWit v2, MerkleScript/`OP_CAT` interaction, and the anti-PBA rule are this document.
