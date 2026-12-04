@@ -9,7 +9,7 @@
   Type: Specification
   Assigned: 2024-12-18
   License: BSD-3-Clause
-  Version: 0.12.1
+  Version: 0.13.0
   Requires: 340, 341, 342
 </pre>
 
@@ -124,9 +124,9 @@ In other words, P2MR outputs commit to the Merkle root of a script tree without 
 
 This output type is designed to offer users protection against long exposure quantum attacks as well as a practical output type with which post-quantum signatures may be used if such signatures are adopted in the future.
 
-Since P2MR outputs have no key path spend, they omit the Taproot internal key. Instead, a P2MR output includes the 32-byte root of the script tree as defined in [[bip-0341.mediawiki|BIP 341]] hashed with the tag "TapBranch" as shown below.
+Since P2MR outputs have no key path spend, they omit the Taproot internal key. Instead, a P2MR output includes the 32-byte root of the script tree as defined in [[bip-0341.mediawiki|BIP 341]] hashed with the tag "TapBranch" as shown below. That 32-byte root is the witness program in the <code>scriptPubKey</code> after <code>OP_2</code>.
 
-[[File:bip-0360/media/merkletree.png|thumb|Construction of P2MR  script tree root, scriptPubkey, and Witness]]
+[[File:bip-0360/media/merkletree.png|thumb|Construction of the P2MR script tree root, the scriptPubKey (witness program), and the witness field]]
 
 To construct a P2MR output, we follow the process outlined in [[bip-0341.mediawiki|BIP 341]] to compute the final tapbranch hash, which is the merkle root of the script leaves; however, instead of tweaking the internal key with the root of the Merkle tree (as is the case with P2TR outputs), P2MR outputs commit only to final tapbranch hash, which is tagged, "TapBranch".
 
@@ -137,22 +137,7 @@ CDE = tagged_hash("TapBranch", CD + E)
 ABCDE = tagged_hash("TapBranch", AB + CDE)
 </source>
 
-A P2MR input witness provides the following:
-
-<source>
-initial stack element 0,
-...,
-initial stack element N,
-leaf script,
-control block = [control byte, 32*m byte Merkle path] # m is the depth of the script in the Merkle tree
-</source>
-
-The initial stack elements of P2MR follow the same rules as P2TR script path spends.
-That is, they place elements on the stack to be evaluated by the leaf script.
-
-The control block is a ''1 + 32 * m'' byte array, where the first byte is the control byte and the next ''32 * m'' bytes are the Merkle path to the leaf script. The control byte is the same as the control byte in a P2TR control block, including the 7 bits which are used to specify the leaf version. The parity bit of the control byte is always 1, since P2MR does not have a key path spend. Unlike P2TR, we omit the public key from the control block as it is not needed in P2MR. We maintain support for the optional annex in the witness (see Specification section below for more details).
-
-Unlike P2TR, script trees of depth 0 - those with a single leaf script - are considered anyone-can-spend in P2MR, which discourages the use of depth-zero script trees today while still allowing them to be repurposed in a future soft-fork.
+Spending a P2MR output is specified in [[bip-merklescript.md|MerkleScript: SegWit version 2 spending rules]] (working title <code>bip-merklescript.md</code>).
 
 ==Rationale==
 
@@ -231,37 +216,37 @@ Where:
 
 ===Script Validation===
 
-A P2MR output is a native SegWit output (see [[bip-0141.mediawiki|BIP 141]]) with version 2 and a 32-byte witness program. For the sake of comparison, we have — as much as possible — copied the language verbatim from the script validation section of [[bip-0341.mediawiki|BIP 341]].
+A P2MR output is a native SegWit output (see [[bip-0141.mediawiki|BIP 141]]) with version 2 and a 32-byte witness program. Let ''q'' be that 32-byte witness program (the second push in the <code>scriptPubKey</code>), the Merkle root of the script tree.
 
-* Let ''q'' be the 32-byte array containing the witness program (the second push in the scriptPubKey) which represents the Merkle root of the script tree.
-* Fail if the witness stack does not have two or more elements.
-* Fail if the witness stack has exactly two elements and the first byte of the last element is 0x50.
-* If there are at least three witness elements, and the first byte of the last element is 0x50, this last element is called ''annex a'' and is removed from the witness stack. The annex (or the lack thereof) is always covered by the signature and contributes to transaction weight, but is otherwise ignored during P2MR validation.
-* There must be at least two witness elements left.
-** Call the second-to-last stack element ''s'', the script (as defined in [[bip-0341.mediawiki|BIP 341]]).
-** The last stack element is called the control block ''c'', and must have length ''1 + 32 * m'', for a value of ''m'' that is an integer between 0 and 128, inclusive. Fail if it does not have such a length.
-** Let ''v = c[0] & 0xfe'' be the ''leaf version'' (as defined in [[bip-0341.mediawiki|BIP 341]]). To maintain ''leaf version'' encoding compatibility the last bit of c[0] is unused and must be 1.<ref>Why set the last bit of c[0] to one? Consider a faulty implementation that deserializes the ''leaf version'' as c[0] rather than c[0] & 0xfe for both P2TR and P2MR. If they test against P2MR outputs and require that last bit is 1, this deserialization bug will cause an immediate error.</ref>
-** Let ''k<sub>0</sub> = hash<sub>TapLeaf</sub>(v || compact_size(size of s) || s)''; also call it the ''tapleaf hash''.
-** For ''j'' in ''[0,1,...,m-1]'':
-*** Let ''e<sub>j</sub> = c[1+32j:33+32j]''.
-*** Let ''k<sub>j+1</sub>'' depend on whether ''k<sub>j</sub> < e<sub>j</sub>'' (lexicographically):
-**** If ''k<sub>j</sub> < e<sub>j</sub>'': ''k<sub>j+1</sub> = hash<sub>TapBranch</sub>(k<sub>j</sub> || e<sub>j</sub>)''.
-**** If ''k<sub>j</sub> &ge; e<sub>j</sub>'': ''k<sub>j+1</sub> = hash<sub>TapBranch</sub>(e<sub>j</sub> || k<sub>j</sub>)''.
-** Let ''r = k<sub>m</sub>''.
-** If ''q &ne; r'', fail.
-** If ''m = 0'', succeed immediately.
-** Execute the script, according to the script rules specified in BIP 342, using the witness stack elements excluding the script ''s'', the control block ''c'', and the annex ''a'' if present, as initial stack. This implies that for the future leaf versions (non-''0xC0'') the execution must succeed.
+Spending a P2MR output is specified in [[bip-merklescript.md|MerkleScript: SegWit version 2 spending rules]] (working title <code>bip-merklescript.md</code>).
 
-The steps above follow the script path spend logic from [[bip-0341.mediawiki|BIP 341]] with the following changes:
+After the merkle-path check against ''q'' succeeds, the applicable script rules are:
 
-* The witness program is the Merkle root of the script tree and not a tweaked public key. This means that we skip directly to the BIP 341 script path validation.
-* We compute the script tree Merkle root ''r'' and compare it directly to the witness program ''q''.
-* The control block is ''1 + 32*m'' bytes, instead of ''33 + 32*m'' bytes.
-* If the leaf script is at depth zero, script execution is skipped and validation automatically succeeds.
+{| class="wikitable"
+|-
+! Condition
+! Applicable script rules
+|-
+| ''v'' = <code>0xc0</code>
+| [[bip-0342.mediawiki|BIP 342]] Tapscript
+|-
+| ''v'' = <code>0xc2</code>, after the PQ flag
+| MerkleScript
+|-
+| other even ''v''
+| Succeed after the merkle check
+|-
+| depth zero
+| Anyone-can-spend
+|}
+
+<code>0xc0</code> on P2MR remains BIP 342. MerkleScript is leaf <code>0xc2</code> on P2MR, not <code>0xc0</code>. Before the PQ flag, <code>0xc2</code> is an unknown even leaf and succeeds after the merkle check.
+
+If the leaf is at depth zero, script execution is skipped and validation automatically succeeds.
 
 ===Common Signature Message Construction===
 
-The [https://learnmeabitcoin.com/technical/upgrades/taproot/#common-signature-message common signature message] construction for P2MR outputs is exactly the same procedure as defined in [[bip-0342.mediawiki#user-content-Common_Signature_Message_Extension|BIP342 Common Signature Message]].
+The common signature message for a P2MR spend is specified in [[bip-merklescript.md|MerkleScript: SegWit version 2 spending rules]]. MerkleScript uses the same procedure as [[bip-0342.mediawiki#user-content-Common_Signature_Message_Extension|BIP 342 Common Signature Message]].
 
 === Compatibility with BIP 141 ===
 
@@ -343,7 +328,7 @@ We also imagine the possibility of introducing multiple post-quantum signatures 
 
 Test vector data for creation of P2MR UTXOs can be found [https://github.com/bitcoin/bips/blob/master/bip-0360/ref-impl/common/tests/data/p2mr_construction.json here].
 
-These test vectors build off of the test vectors for [[bip-0341.mediawiki|BIP 341]] (Taproot). One important distinction is that the P2MR test vectors do not include keypath spend scenarios.
+These test vectors build off of the test vectors for [[bip-0341.mediawiki|BIP 341]] (Taproot). One important distinction is that the P2MR test vectors do not include keypath spend scenarios. Control-block construction for the spend is specified in [[bip-merklescript.md|MerkleScript: SegWit version 2 spending rules]].
 
 Also included is a [https://github.com/bitcoin/bips/tree/master/bip-0360/ref-impl/python python implementation]. One of its tests demonstrates a tapscript that requires a secp256k1 signature to spend the P2MR UTXO (modeled after one of the extremely valuable examples provided by [https://learnmeabitcoin.com/technical/upgrades/taproot/#example-3-script-path-spend-signature this Taproot script path spend example]. Similar to BIP 341 test vectors, all signatures are created with an all-zero (0x0000...0000) [[bip-0340.mediawiki|BIP 340]] auxiliary randomness array.
 
@@ -415,6 +400,7 @@ A script tree output type, similar to Pay-to-Taproot (P2TR), but with the quantu
 
 To help implementers understand updates to this BIP, we keep a list of substantial changes.
 
+* __0.13.0__  (2026-12-04) - Script Validation applicable-rules table: leaf <code>0xc0</code> remains BIP 342 Tapscript on P2MR; MerkleScript is leaf <code>0xc2</code>. P2MR spending rules point at MerkleScript. Construction figure shows leaf version bytes <code>0xc0</code> and <code>0xc2</code>.
 * __0.12.1__  (2026-07-24):
 ** Add Python example implementation for construction of BIP 360 outputs and control blocks.
 ** Remove Rust and JS example implementations, which were moved to [https://github.com/jbride/libbitcoinpqc-bindings https://github.com/jbride/libbitcoinpqc-bindings].
