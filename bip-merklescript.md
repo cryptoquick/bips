@@ -47,9 +47,7 @@ Post-quantum public keys and signatures are larger than the historical 520-byte 
 
 ### Witness field
 
-The **witness program** is the 32-byte merkle root in the `scriptPubKey`, as defined in [BIP 360](bip-0360.mediawiki). The **witness field** is the spending input's `txinwitness`. This document specifies the witness field. It does not redefine the witness program. The BIP 360 figure's top box is this document's witness field (`txinwitness`), and the `scriptPubKey` 32-byte push is the witness program defined in BIP 360.
-
-A P2MR output is a native SegWit output (see [BIP 141](bip-0141.mediawiki)) with version 2 and a 32-byte witness program. The following rules interpret the witness field when that program is spent. Language follows the script-path spend in [BIP 341](bip-0341.mediawiki) as adapted for P2MR.
+A P2MR output is a native SegWit output (see [BIP 141](bip-0141.mediawiki)) with version 2 and a 32-byte witness program, as defined in [BIP 360](bip-0360.mediawiki). The following rules interpret the witness field when that program is spent. Language follows the script-path spend in [BIP 341](bip-0341.mediawiki) as adapted for P2MR.
 
 * Let *q* be the 32-byte array containing the witness program (the second push in the `scriptPubKey`) which represents the Merkle root of the script tree, as defined in BIP 360.
 * Fail if the witness field does not have two or more elements.

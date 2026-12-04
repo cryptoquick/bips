@@ -148,6 +148,12 @@
        height="24.430553"
        id="rect57813" />
     <rect
+       x="372.88742"
+       y="271.95065"
+       width="38"
+       height="24.430553"
+       id="rect57813-hex" />
+    <rect
        x="300.88156"
        y="217.30334"
        width="66.219658"
@@ -795,7 +801,7 @@
     </g>
     <g
        id="g17745-5"
-       transform="translate(110.01574,-4.2174487)"
+       transform="translate(122.23699,-4.2174487)"
        style="stroke:#000000;stroke-width:0.5;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
        inkscape:export-filename="C:\Users\e0\Documents\GitHub\bips\bip-0360\merkletree.png"
        inkscape:export-xdpi="71.752861"
@@ -849,10 +855,10 @@
     <rect
        style="fill:#e8baba;fill-opacity:1;stroke:#000000;stroke-width:0.5;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
        id="rect12088-0-7-7-8"
-       width="31.416592"
-       height="11.056702"
-       x="72.885513"
-       y="19.809607"
+       width="12"
+       height="11.115984"
+       x="97.77875"
+       y="19.76594"
        inkscape:export-filename="C:\Users\e0\Documents\GitHub\bips\bip-0360\merkletree.png"
        inkscape:export-xdpi="71.752861"
        inkscape:export-ydpi="71.752861" />
@@ -866,10 +872,20 @@
        inkscape:export-filename="C:\Users\e0\Documents\GitHub\bips\bip-0360\merkletree.png"
        inkscape:export-xdpi="71.752861"
        inkscape:export-ydpi="71.752861" />
+    <rect
+       style="fill:#e8baba;fill-opacity:1;stroke:#000000;stroke-width:0.5;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+       id="rect12088-0-7-7-8-parity"
+       width="6.804"
+       height="11.115984"
+       x="109.71875"
+       y="19.76594"
+       inkscape:export-filename="C:\Users\e0\Documents\GitHub\bips\bip-0360\merkletree.png"
+       inkscape:export-xdpi="71.752861"
+       inkscape:export-ydpi="71.752861" />
     <text
        xml:space="preserve"
        style="font-size:4.23333px;line-height:1.25;font-family:sans-serif;stroke-width:0.264583"
-       x="74.79483"
+       x="79.79483"
        y="41.292496"
        id="text14922-4"
        inkscape:export-filename="C:\Users\e0\Documents\GitHub\bips\bip-0360\merkletree.png"
@@ -878,7 +894,7 @@
          sodipodi:role="line"
          id="tspan14920-8"
          style="stroke-width:0.264583"
-         x="74.79483"
+         x="79.79483"
          y="41.292496">Control byte</tspan></text>
     <text
        xml:space="preserve"
@@ -928,7 +944,7 @@
          id="tspan50297">Initial stack</tspan></text>
     <g
        id="g17745-5-3"
-       transform="matrix(1.5040779,0,0,1.0049545,22.685492,-31.200521)"
+       transform="matrix(1.5040779,0,0,1.0049545,34.906746,-31.200521)"
        style="fill:#bbe4e7;fill-opacity:1;stroke:#000000;stroke-width:0.406688;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
        inkscape:export-filename="C:\Users\e0\Documents\GitHub\bips\bip-0360\merkletree.png"
        inkscape:export-xdpi="71.752861"
@@ -954,7 +970,7 @@
     </g>
     <text
        xml:space="preserve"
-       transform="matrix(0.26458333,0,0,0.26458333,-12.300677,-3.8005275)"
+       transform="matrix(0.26458333,0,0,0.26458333,-0.079423,-3.8005275)"
        id="text41540"
        style="font-size:16px;line-height:1.25;font-family:sans-serif;white-space:pre;shape-inside:url(#rect41542);display:inline"
        inkscape:export-filename="C:\Users\e0\Documents\GitHub\bips\bip-0360\merkletree.png"
@@ -965,7 +981,7 @@
          id="tspan50299">Merkle path (32*m bytes)</tspan></text>
     <text
        xml:space="preserve"
-       transform="matrix(0.26458333,0,0,0.26458333,-20.573525,-12.540476)"
+       transform="matrix(0.26458333,0,0,0.26458333,-8.352271,-12.540476)"
        id="text41540-7"
        style="font-size:16px;line-height:1.25;font-family:sans-serif;white-space:pre;shape-inside:url(#rect41542-0);display:inline"
        inkscape:export-filename="C:\Users\e0\Documents\GitHub\bips\bip-0360\merkletree.png"
@@ -1000,21 +1016,27 @@
        xml:space="preserve"
        transform="matrix(0.26458333,0,0,0.26458333,-3.2518289,-37.057947)"
        id="text53359"
-       style="font-size:11.5px;line-height:1.15;font-family:sans-serif;white-space:pre;shape-inside:url(#rect53361);display:inline"
+       style="font-size:16px;line-height:1.25;font-family:sans-serif;white-space:pre;shape-inside:url(#rect53361);display:inline"
        inkscape:export-filename="C:\Users\e0\Documents\GitHub\bips\bip-0360\merkletree.png"
        inkscape:export-xdpi="71.752861"
        inkscape:export-ydpi="71.752861"><tspan
          x="300.88086"
-         y="227.8"
-         id="tspan50307">leaf
-</tspan><tspan
+         y="231.90002"
+         id="tspan50307">leaf </tspan><tspan
          x="300.88086"
-         y="241"
-         id="tspan50309">version
-</tspan><tspan
-         x="300.88086"
-         y="254.2"
-         id="tspan50309-hex">0xc2</tspan></text>
+         y="251.90002"
+         id="tspan50309">version</tspan></text>
+    <text
+       xml:space="preserve"
+       transform="matrix(0.26458333,0,0,0.26458333,1.1708515,-48.643815)"
+       id="text57811-hex"
+       style="font-size:16px;line-height:1.25;font-family:sans-serif;white-space:pre;shape-inside:url(#rect57813-hex);display:inline"
+       inkscape:export-filename="C:\Users\e0\Documents\GitHub\bips\bip-0360\merkletree.png"
+       inkscape:export-xdpi="71.752861"
+       inkscape:export-ydpi="71.752861"><tspan
+         x="372.88672"
+         y="286.54846"
+         id="tspan50315-hex">0xc2</tspan></text>
     <rect
        style="fill:#e8baba;fill-opacity:1;stroke:#000000;stroke-width:0.467735;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
        id="rect12088-0-7-7-8-7-9"
@@ -1046,7 +1068,7 @@
          id="tspan50313-hex">0xc0</tspan></text>
     <text
        xml:space="preserve"
-       transform="matrix(0.26458333,0,0,0.26458333,1.1708515,-48.643815)"
+       transform="matrix(0.26458333,0,0,0.26458333,13.0506015,-48.643815)"
        id="text57811"
        style="font-size:16px;line-height:1.25;font-family:sans-serif;white-space:pre;shape-inside:url(#rect57813);display:inline"
        inkscape:export-filename="C:\Users\e0\Documents\GitHub\bips\bip-0360\merkletree.png"
@@ -1057,7 +1079,7 @@
          id="tspan50315">1</tspan></text>
     <text
        xml:space="preserve"
-       transform="matrix(-0.00160967,-0.1592893,0.53311092,-0.00163141,53.796304,85.188522)"
+       transform="matrix(-0.00160967,-0.1592893,0.53311092,-0.00163141,58.796304,85.188522)"
        id="text88028"
        style="font-size:63.6809px;line-height:1.25;font-family:sans-serif;white-space:pre;shape-inside:url(#rect88030);display:inline;stroke-width:0;stroke-miterlimit:4;stroke-dasharray:none"
        inkscape:export-filename="C:\Users\e0\Documents\GitHub\bips\bip-0360\merkletree.png"
