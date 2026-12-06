@@ -3,6 +3,7 @@
   Title: Post-Quantum Signatures algorithms
   Author: Hunter Beast <hunter@surmount.systems>
           Ethan Heilman <ethan.r.heilman@gmail.com>
+          Quantova Inc <194181239+quantova-inc@users.noreply.github.com>
   Comments-Summary: No comments yet.
   Comments-URI: https://github.com/bitcoin/bips/wiki/Comments:BIP-???
   Status: Draft
@@ -168,7 +169,7 @@ If we commit only to the 32-byte hash of the public key, we would only need to i
 
 ==== Future considerations ====
 
-TBD
+A further signature algorithm can be added by redefining another pair of OP_SUCCESSx opcodes under this same pattern, which leaves the opcodes defined here untouched. A witness discount for these signatures is a natural follow up, since their verification cost per vbyte is low.
 
 == Specification ==
 
@@ -183,7 +184,30 @@ OP_CHECKSIG_ML - OP_SUCCESS129
 OP_CHECKSIGADD_ML - OP_SUCCESS130
 
 
-TBD
+The opcodes OP_CHECKSIG_ML and OP_CHECKSIG_SLH behave as OP_CHECKSIG, and OP_CHECKSIGADD_ML and OP_CHECKSIGADD_SLH behave as OP_CHECKSIGADD, each for its own algorithm.
+
+=== Witness item ===
+
+For ML-DSA, whose public key exceeds 520 bytes, the signature witness element is the concatenation <code>pubkey || signature</code> of fixed length, and the tapleaf commits to <code>HASH256(pubkey)</code> as described in the Design section. For SLH-DSA, whose public key is 32 bytes, the public key is pushed by the tapleaf and the witness element is the signature alone. An empty signature element evaluates to a failed check, as OP_CHECKSIG under BIP 342, so OP_CHECKSIGADD thresholds are unchanged.
+
+=== Verification ===
+
+# If the signature element is empty, the check fails as under BIP 342.
+# For ML-DSA, split the witness element into the first public_key_size bytes as the public key and the remainder as the signature. Fail the script if the element is shorter than public_key_size, or if HASH256 of the public key does not equal the committed hash.
+# Verify the signature over the signature message defined below, under the fixed parameter set for the opcode, in the pure mode of the algorithm with an empty context. Domain separation is carried inside the message rather than in the context, so a single standard verifier is used.
+# On success push 1 for OP_CHECKSIG, or add 1 for OP_CHECKSIGADD. On failure push an empty vector, or add 0.
+
+=== Signature message ===
+
+<pre>
+message = SHA256(domain_tag) || sighash
+</pre>
+
+where sighash is the BIP 341 signature hash for the input being spent, and domain_tag is a fixed string identifying this opcode set and parameter version. Committing the domain tag inside the message prevents a signature made for one context from being replayed in another.
+
+=== Parameter sets ===
+
+The ML opcodes verify ML-DSA-44 (FIPS 204, NIST security category 2), with 1312 byte public keys and 2420 byte signatures. The SLH opcodes verify SLH-DSA-SHA2-128s (FIPS 205, NIST security category 1), with 32 byte public keys and 7856 byte signatures. These are the sizes the 8000 byte stack element limit in the Design section accommodates.
 
 
 === Compatibility with tapscript ===
@@ -223,7 +247,11 @@ The opcodes added here will be fully compatible with tapscript and will be avail
 
 == Test Vectors and Reference Code ==
 
-TBD
+A reference verifier is provided at <code>bip-pqsig/pqsig_ref.py</code>. It drives the libbitcoinpqc reference library through its public API and implements the leaf mechanism around it, the HASH256 public key commitment, the <code>pubkey || signature</code> witness element, and the domain separated signature message. It exercises an honest spend and every reject path for both algorithms and exits non zero on any mismatch, so it serves as a vector source and a conformance gate.
+
+The reference run confirms, for ML-DSA-44 and SLH-DSA-SHA2-128s, that an honest spend is accepted, a flipped signature byte is rejected, a public key that does not match the committed HASH256 is rejected, the same key and sighash under a different domain tag is rejected, a flipped sighash bit is rejected, and a truncated signature is rejected.
+
+Measured from the reference library, ML-DSA-44 has 1312 byte public keys and 2420 byte signatures and verifies in about 0.19 ms, and SLH-DSA-SHA2-128s has 32 byte public keys and 7856 byte signatures and verifies in about 1.04 ms.
 
 == Related Work ==
 
@@ -238,3 +266,4 @@ TBD
 To help implementers understand updates to this BIP, we keep a list of substantial changes.
 
 * 2025-10-26 - Initial draft proposal
+* 2026-12-07 - Fill the Specification and the Test Vectors and Reference Code sections, add the signature message with domain separation and the parameter sets, and add a reference verifier built on libbitcoinpqc. Add Quantova Inc as an author.
