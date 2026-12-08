@@ -148,6 +148,12 @@
        height="24.430553"
        id="rect57813" />
     <rect
+       x="372.88742"
+       y="271.95065"
+       width="38"
+       height="24.430553"
+       id="rect57813-hex" />
+    <rect
        x="300.88156"
        y="217.30334"
        width="66.219658"
@@ -168,7 +174,7 @@
     <rect
        x="46.289471"
        y="39.860378"
-       width="224.37535"
+       width="310"
        height="21.216007"
        id="rect2700" />
     <rect
@@ -223,7 +229,7 @@
        x="300.88156"
        y="217.30334"
        width="66.219658"
-       height="41.789104"
+       height="62"
        id="rect53361-0" />
     <rect
        x="300.88156"
@@ -527,7 +533,7 @@
        x="300.88156"
        y="217.30334"
        width="66.219658"
-       height="41.789104"
+       height="62"
        id="rect53361-0-7" />
     <rect
        x="102.74085"
@@ -545,7 +551,7 @@
        x="300.88156"
        y="217.30334"
        width="66.219658"
-       height="41.789104"
+       height="62"
        id="rect53361-0-7-0" />
     <rect
        x="102.74085"
@@ -557,7 +563,7 @@
        x="300.88156"
        y="217.30334"
        width="66.219658"
-       height="41.789104"
+       height="62"
        id="rect53361-0-7-0-8" />
     <rect
        x="102.74085"
@@ -569,7 +575,7 @@
        x="300.88156"
        y="217.30334"
        width="66.219658"
-       height="41.789104"
+       height="62"
        id="rect53361-0-7-0-8-1" />
     <marker
        style="overflow:visible"
@@ -736,7 +742,7 @@
          y="54.458613"
          id="tspan50287"><tspan
            style="font-weight:bold"
-           id="tspan50285">P2MR Witness (input)</tspan></tspan></text>
+           id="tspan50285">P2MR witness field (input)</tspan></tspan></text>
     <rect
        style="fill:#e4bee3;fill-opacity:1;stroke:#000000;stroke-width:0.5;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
        id="rect12088"
@@ -795,7 +801,7 @@
     </g>
     <g
        id="g17745-5"
-       transform="translate(110.01574,-4.2174487)"
+       transform="translate(122.23699,-4.2174487)"
        style="stroke:#000000;stroke-width:0.5;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
        inkscape:export-filename="C:\Users\e0\Documents\GitHub\bips\bip-0360\merkletree.png"
        inkscape:export-xdpi="71.752861"
@@ -849,10 +855,10 @@
     <rect
        style="fill:#e8baba;fill-opacity:1;stroke:#000000;stroke-width:0.5;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
        id="rect12088-0-7-7-8"
-       width="31.416592"
-       height="11.056702"
-       x="72.885513"
-       y="19.809607"
+       width="12"
+       height="11.115984"
+       x="97.77875"
+       y="19.76594"
        inkscape:export-filename="C:\Users\e0\Documents\GitHub\bips\bip-0360\merkletree.png"
        inkscape:export-xdpi="71.752861"
        inkscape:export-ydpi="71.752861" />
@@ -866,10 +872,20 @@
        inkscape:export-filename="C:\Users\e0\Documents\GitHub\bips\bip-0360\merkletree.png"
        inkscape:export-xdpi="71.752861"
        inkscape:export-ydpi="71.752861" />
+    <rect
+       style="fill:#e8baba;fill-opacity:1;stroke:#000000;stroke-width:0.5;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+       id="rect12088-0-7-7-8-parity"
+       width="6.804"
+       height="11.115984"
+       x="109.71875"
+       y="19.76594"
+       inkscape:export-filename="C:\Users\e0\Documents\GitHub\bips\bip-0360\merkletree.png"
+       inkscape:export-xdpi="71.752861"
+       inkscape:export-ydpi="71.752861" />
     <text
        xml:space="preserve"
        style="font-size:4.23333px;line-height:1.25;font-family:sans-serif;stroke-width:0.264583"
-       x="74.79483"
+       x="79.79483"
        y="41.292496"
        id="text14922-4"
        inkscape:export-filename="C:\Users\e0\Documents\GitHub\bips\bip-0360\merkletree.png"
@@ -878,7 +894,7 @@
          sodipodi:role="line"
          id="tspan14920-8"
          style="stroke-width:0.264583"
-         x="74.79483"
+         x="79.79483"
          y="41.292496">Control byte</tspan></text>
     <text
        xml:space="preserve"
@@ -928,7 +944,7 @@
          id="tspan50297">Initial stack</tspan></text>
     <g
        id="g17745-5-3"
-       transform="matrix(1.5040779,0,0,1.0049545,22.685492,-31.200521)"
+       transform="matrix(1.5040779,0,0,1.0049545,34.906746,-31.200521)"
        style="fill:#bbe4e7;fill-opacity:1;stroke:#000000;stroke-width:0.406688;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
        inkscape:export-filename="C:\Users\e0\Documents\GitHub\bips\bip-0360\merkletree.png"
        inkscape:export-xdpi="71.752861"
@@ -954,7 +970,7 @@
     </g>
     <text
        xml:space="preserve"
-       transform="matrix(0.26458333,0,0,0.26458333,-12.300677,-3.8005275)"
+       transform="matrix(0.26458333,0,0,0.26458333,-0.079423,-3.8005275)"
        id="text41540"
        style="font-size:16px;line-height:1.25;font-family:sans-serif;white-space:pre;shape-inside:url(#rect41542);display:inline"
        inkscape:export-filename="C:\Users\e0\Documents\GitHub\bips\bip-0360\merkletree.png"
@@ -965,7 +981,7 @@
          id="tspan50299">Merkle path (32*m bytes)</tspan></text>
     <text
        xml:space="preserve"
-       transform="matrix(0.26458333,0,0,0.26458333,-20.573525,-12.540476)"
+       transform="matrix(0.26458333,0,0,0.26458333,-8.352271,-12.540476)"
        id="text41540-7"
        style="font-size:16px;line-height:1.25;font-family:sans-serif;white-space:pre;shape-inside:url(#rect41542-0);display:inline"
        inkscape:export-filename="C:\Users\e0\Documents\GitHub\bips\bip-0360\merkletree.png"
@@ -984,7 +1000,7 @@
        inkscape:export-ydpi="71.752861"><tspan
          x="447.46484"
          y="116.81994"
-         id="tspan50303">Witness Program</tspan></text>
+         id="tspan50303">witness program</tspan></text>
     <text
        xml:space="preserve"
        transform="matrix(0.26458333,0,0,0.26458333,-109.12454,29.833839)"
@@ -1010,11 +1026,22 @@
          x="300.88086"
          y="251.90002"
          id="tspan50309">version</tspan></text>
+    <text
+       xml:space="preserve"
+       transform="matrix(0.26458333,0,0,0.26458333,1.1708515,-48.643815)"
+       id="text57811-hex"
+       style="font-size:16px;line-height:1.25;font-family:sans-serif;white-space:pre;shape-inside:url(#rect57813-hex);display:inline"
+       inkscape:export-filename="C:\Users\e0\Documents\GitHub\bips\bip-0360\merkletree.png"
+       inkscape:export-xdpi="71.752861"
+       inkscape:export-ydpi="71.752861"><tspan
+         x="372.88672"
+         y="286.54846"
+         id="tspan50315-hex">0xc2</tspan></text>
     <rect
        style="fill:#e8baba;fill-opacity:1;stroke:#000000;stroke-width:0.467735;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
        id="rect12088-0-7-7-8-7-9"
        width="16.597"
-       height="10.823597"
+       height="16"
        x="4.6736283"
        y="182.53822"
        inkscape:export-filename="C:\Users\e0\Documents\GitHub\bips\bip-0360\merkletree.png"
@@ -1030,13 +1057,18 @@
        inkscape:export-ydpi="71.752861"><tspan
          x="300.88086"
          y="231.90002"
-         id="tspan50311">leaf </tspan><tspan
+         id="tspan50311">leaf
+</tspan><tspan
          x="300.88086"
          y="251.90002"
-         id="tspan50313">version</tspan></text>
+         id="tspan50313">version
+</tspan><tspan
+         x="300.88086"
+         y="271.90002"
+         id="tspan50313-hex">0xc0</tspan></text>
     <text
        xml:space="preserve"
-       transform="matrix(0.26458333,0,0,0.26458333,1.1708515,-48.643815)"
+       transform="matrix(0.26458333,0,0,0.26458333,13.0506015,-48.643815)"
        id="text57811"
        style="font-size:16px;line-height:1.25;font-family:sans-serif;white-space:pre;shape-inside:url(#rect57813);display:inline"
        inkscape:export-filename="C:\Users\e0\Documents\GitHub\bips\bip-0360\merkletree.png"
@@ -1047,7 +1079,7 @@
          id="tspan50315">1</tspan></text>
     <text
        xml:space="preserve"
-       transform="matrix(-0.00160967,-0.1592893,0.53311092,-0.00163141,53.796304,85.188522)"
+       transform="matrix(-0.00160967,-0.1592893,0.53311092,-0.00163141,58.796304,85.188522)"
        id="text88028"
        style="font-size:63.6809px;line-height:1.25;font-family:sans-serif;white-space:pre;shape-inside:url(#rect88030);display:inline;stroke-width:0;stroke-miterlimit:4;stroke-dasharray:none"
        inkscape:export-filename="C:\Users\e0\Documents\GitHub\bips\bip-0360\merkletree.png"
@@ -1334,7 +1366,7 @@
          style="fill:#808080;fill-opacity:1;stroke:#000000;stroke-width:0.426423;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
          id="rect12088-0-7-7-1-5"
          width="16.063351"
-         height="10.885261"
+         height="16.064"
          x="47.978188"
          y="24.056257" />
       <text
@@ -1353,7 +1385,7 @@
        style="fill:#e8baba;fill-opacity:1;stroke:#000000;stroke-width:0.467735;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
        id="rect12088-0-7-7-8-7-9-5"
        width="16.597395"
-       height="10.823597"
+       height="16"
        x="43.513283"
        y="182.35121"
        inkscape:export-filename="C:\Users\e0\Documents\GitHub\bips\bip-0360\merkletree.png"
@@ -1369,10 +1401,15 @@
        inkscape:export-ydpi="71.752861"><tspan
          x="300.88086"
          y="231.90002"
-         id="tspan50335">leaf </tspan><tspan
+         id="tspan50335">leaf
+</tspan><tspan
          x="300.88086"
          y="251.90002"
-         id="tspan50337">version</tspan></text>
+         id="tspan50337">version
+</tspan><tspan
+         x="300.88086"
+         y="271.90002"
+         id="tspan50337-hex">0xc2</tspan></text>
     <g
        id="g17745-7-1-4"
        transform="matrix(1.1514577,0,0,0.99620364,4.8329291,158.36776)"
@@ -1384,7 +1421,7 @@
          style="fill:#e7ce9b;fill-opacity:1;stroke:#000000;stroke-width:0.426423;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
          id="rect12088-0-7-7-1-5-1"
          width="16.063351"
-         height="10.885261"
+         height="16.064"
          x="47.978188"
          y="24.056257" />
       <text
@@ -1437,7 +1474,7 @@
        style="fill:#e8baba;fill-opacity:1;stroke:#000000;stroke-width:0.467735;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
        id="rect12088-0-7-7-8-7-9-5-6"
        width="16.597395"
-       height="10.823597"
+       height="16"
        x="82.394836"
        y="182.3537"
        inkscape:export-filename="C:\Users\e0\Documents\GitHub\bips\bip-0360\merkletree.png"
@@ -1453,10 +1490,15 @@
        inkscape:export-ydpi="71.752861"><tspan
          x="300.88086"
          y="231.90002"
-         id="tspan50351">leaf </tspan><tspan
+         id="tspan50351">leaf
+</tspan><tspan
          x="300.88086"
          y="251.90002"
-         id="tspan50353">version</tspan></text>
+         id="tspan50353">version
+</tspan><tspan
+         x="300.88086"
+         y="271.90002"
+         id="tspan50353-hex">0xc0</tspan></text>
     <g
        id="g17745-7-1-4-4"
        transform="matrix(1.1514317,0,0,0.99620336,43.715925,158.37022)"
@@ -1468,7 +1510,7 @@
          style="fill:#808080;fill-opacity:1;stroke:#000000;stroke-width:0.426423;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
          id="rect12088-0-7-7-1-5-1-9"
          width="16.063351"
-         height="10.885261"
+         height="16.064"
          x="47.978188"
          y="24.056257" />
       <text
@@ -1487,7 +1529,7 @@
        style="fill:#e8baba;fill-opacity:1;stroke:#000000;stroke-width:0.467735;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
        id="rect12088-0-7-7-8-7-9-5-6-9"
        width="16.597395"
-       height="10.823597"
+       height="16"
        x="121.15556"
        y="182.34589"
        inkscape:export-filename="C:\Users\e0\Documents\GitHub\bips\bip-0360\merkletree.png"
@@ -1503,10 +1545,15 @@
        inkscape:export-ydpi="71.752861"><tspan
          x="300.88086"
          y="231.90002"
-         id="tspan50355">leaf </tspan><tspan
+         id="tspan50355">leaf
+</tspan><tspan
          x="300.88086"
          y="251.90002"
-         id="tspan50357">version</tspan></text>
+         id="tspan50357">version
+</tspan><tspan
+         x="300.88086"
+         y="271.90002"
+         id="tspan50357-hex">0xc2</tspan></text>
     <g
        id="g17745-7-1-4-4-3"
        transform="matrix(1.1588015,0,0,0.99607121,82.123963,158.36629)"
@@ -1518,7 +1565,7 @@
          style="fill:#808080;fill-opacity:1;stroke:#000000;stroke-width:0.426423;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
          id="rect12088-0-7-7-1-5-1-9-8"
          width="16.063351"
-         height="10.885261"
+         height="16.064"
          x="47.978188"
          y="24.056257" />
       <text
@@ -1537,7 +1584,7 @@
        style="fill:#e8baba;fill-opacity:1;stroke:#000000;stroke-width:0.467735;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
        id="rect12088-0-7-7-8-7-9-5-6-9-8"
        width="16.597395"
-       height="10.823597"
+       height="16"
        x="159.91615"
        y="182.33804"
        inkscape:export-filename="C:\Users\e0\Documents\GitHub\bips\bip-0360\merkletree.png"
@@ -1553,10 +1600,15 @@
        inkscape:export-ydpi="71.752861"><tspan
          x="300.88086"
          y="231.90002"
-         id="tspan50359">leaf </tspan><tspan
+         id="tspan50359">leaf
+</tspan><tspan
          x="300.88086"
          y="251.90002"
-         id="tspan50361">version</tspan></text>
+         id="tspan50361">version
+</tspan><tspan
+         x="300.88086"
+         y="271.90002"
+         id="tspan50361-hex">0xc0</tspan></text>
     <g
        id="g17745-7-1-4-4-3-0"
        transform="matrix(1.1545137,0,0,0.99614894,121.08955,158.35615)"
@@ -1568,7 +1620,7 @@
          style="fill:#808080;fill-opacity:1;stroke:#000000;stroke-width:0.426423;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
          id="rect12088-0-7-7-1-5-1-9-8-9"
          width="16.063351"
-         height="10.885261"
+         height="16.064"
          x="47.978188"
          y="24.056257" />
       <text
