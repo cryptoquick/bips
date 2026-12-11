@@ -203,7 +203,7 @@ For ML-DSA, whose public key exceeds 520 bytes, the signature witness element is
 message = SHA256(domain_tag) || sighash
 </pre>
 
-where sighash is the BIP 341 signature hash for the input being spent, and domain_tag is a fixed string identifying this opcode set and parameter version. Committing the domain tag inside the message prevents a signature made for one context from being replayed in another.
+where sighash is the BIP 341 signature hash for the input being spent, and domain_tag is the fixed ASCII string <code>BIP-PQSIG/leaf/v0</code>, identifying this opcode set and parameter version. Committing the domain tag inside the message prevents a signature made for one context from being replayed in another. A future opcode set or parameter version uses a distinct tag.
 
 === Parameter sets ===
 
@@ -247,9 +247,9 @@ The opcodes added here will be fully compatible with tapscript and will be avail
 
 == Test Vectors and Reference Code ==
 
-A reference verifier is provided at <code>bip-pqsig/pqsig_ref.py</code>. It drives the libbitcoinpqc reference library through its public API and implements the leaf mechanism around it, the HASH256 public key commitment, the <code>pubkey || signature</code> witness element, and the domain separated signature message. It exercises an honest spend and every reject path for both algorithms and exits non zero on any mismatch, so it serves as a vector source and a conformance gate.
+A reference verifier is provided at <code>bip-pqsig/pqsig_ref.py</code>. It drives the libbitcoinpqc reference library through its public API and implements both witness formats of this document, the ML-DSA <code>pubkey || signature</code> element bound by a HASH256 public key commitment in the leaf, and the SLH-DSA signature only element verified against the public key pushed by the leaf, together with the domain separated signature message. It exercises an honest spend and every reject path for both algorithms and exits non zero on any mismatch, so it serves as a vector source and a conformance gate.
 
-The reference run confirms, for ML-DSA-44 and SLH-DSA-SHA2-128s, that an honest spend is accepted, a flipped signature byte is rejected, a public key that does not match the committed HASH256 is rejected, the same key and sighash under a different domain tag is rejected, a flipped sighash bit is rejected, and a truncated signature is rejected.
+The reference run confirms, for ML-DSA-44 and SLH-DSA-SHA2-128s, that an honest spend is accepted, a flipped signature byte is rejected, a key that is not the leaf key is rejected (a public key failing the committed HASH256 for ML-DSA, a signature by a foreign key for SLH-DSA), the same key and sighash under a different domain tag is rejected, a flipped sighash bit is rejected, a truncated signature is rejected, and an empty signature element is rejected.
 
 Measured from the reference library, ML-DSA-44 has 1312 byte public keys and 2420 byte signatures and verifies in about 0.19 ms, and SLH-DSA-SHA2-128s has 32 byte public keys and 7856 byte signatures and verifies in about 1.04 ms.
 
@@ -266,4 +266,4 @@ Measured from the reference library, ML-DSA-44 has 1312 byte public keys and 242
 To help implementers understand updates to this BIP, we keep a list of substantial changes.
 
 * 2025-10-26 - Initial draft proposal
-* 2026-12-07 - Fill the Specification and the Test Vectors and Reference Code sections, add the signature message with domain separation and the parameter sets, and add a reference verifier built on libbitcoinpqc. Add Quantova Inc as an author.
+* 2026-12-07 Fill the Specification and the Test Vectors and Reference Code sections, add the signature message with domain separation and the parameter sets, and add a reference verifier built on libbitcoinpqc. Add Quantova Inc as an author.
